@@ -1,0 +1,11 @@
+site:
+  name: Dhaka
+  latitude: 23.8103
+  longitude: 90.4125
+  altitude: 10
+  tz: Asia/Dhaka
+array:
+  tilt_deg: 23
+  azimuth_deg: 180
+  capacity_kwp: 5
+  performance_ratio: 0.80

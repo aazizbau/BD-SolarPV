@@ -1,0 +1,9 @@
+# Populate only after verifying the applicable utility order.
+currency: BDT
+utility: null
+consumer_category: null
+effective_from: null
+source_url: null
+import_bdt_per_kwh: null
+export_bdt_per_kwh: null
+net_metering_rules: {}

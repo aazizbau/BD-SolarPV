@@ -1,0 +1,2 @@
+# Week 1, tests and dashboard. Dependencies live in pyproject.toml.
+-e .[course]
