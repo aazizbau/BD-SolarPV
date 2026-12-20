@@ -1,1 +1,1 @@
--e .[course,weather,storage,gis,analysis]
+-e .[all,course,gis,analysis,dev]

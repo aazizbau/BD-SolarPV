@@ -1,14 +1,32 @@
-name: Tests
+name: Package tests
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  scientific-tests:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        extras: [dev, "dev,geo,finance,ui,weather"]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install . pytest
+      - run: python -m pip install ".[${{ matrix.extras }}]"
       - run: python -m pytest -q
+      - run: python -m build
+      - name: Exercise both artifacts outside the checkout
+        shell: bash
+        run: |
+          set -eu
+          root="$PWD"
+          for archive in dist/*.whl dist/*.tar.gz; do
+            python -m pip install --force-reinstall --no-deps "$archive"
+            (cd "$RUNNER_TEMP" && bdsolar run "$root/examples/dhaka.json" --offline)
+            (cd "$RUNNER_TEMP" && python "$root/examples/client.py")
+          done

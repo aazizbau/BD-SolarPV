@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "A",
+      "properties": {
+        "synthetic": true
+      },
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.4123,
+              23.8102
+            ],
+            [
+              90.4123,
+              23.8104
+            ],
+            [
+              90.4125,
+              23.8104
+            ],
+            [
+              90.4125,
+              23.8102
+            ],
+            [
+              90.4123,
+              23.8102
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "properties": {
+        "synthetic": true
+      },
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.4125,
+              23.8102
+            ],
+            [
+              90.4125,
+              23.8104
+            ],
+            [
+              90.4127,
+              23.8104
+            ],
+            [
+              90.4127,
+              23.8102
+            ],
+            [
+              90.4125,
+              23.8102
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

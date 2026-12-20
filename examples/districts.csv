@@ -1,0 +1,4 @@
+district,year,scenario,coverage,reference_yield
+A,2025,synthetic,0.98,1350
+B,2025,synthetic,0.95,1300
+C,2025,synthetic,0.6,1400

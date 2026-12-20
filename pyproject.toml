@@ -1,24 +1,45 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bdsolarpv"
-version = "0.1.0.dev0"
-description = "Bangladesh rooftop solar PV course and simulation tools"
+name = "bd-solarpv"
+version = "0.3.0.dev0"
+description = "Offline rooftop photovoltaic assessment and simulation for Bangladesh"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy>=1.26", "scipy>=1.12", "pandas>=2.2", "pvlib>=0.12", "tzdata", "PyYAML>=6"]
+dependencies = [
+    "numpy>=1.26", "scipy>=1.12", "pandas>=2.2", "pvlib>=0.12",
+    "tzdata", "PyYAML>=6", "jsonschema>=4.20",
+]
+keywords = ["Bangladesh", "solar", "photovoltaics", "pvlib", "rooftop"]
+
+[project.urls]
+Repository = "https://github.com/aazizbau/BD-SolarPV"
+Issues = "https://github.com/aazizbau/BD-SolarPV/issues"
+
+[project.scripts]
+bdsolar = "bdsolar.cli:main"
 
 [project.optional-dependencies]
-course = ["matplotlib", "jupyterlab", "pytest", "streamlit", "plotly"]
+ui = ["PySide6-Essentials>=6.7"]
+finance = ["NREL-PySAM>=8,<9"]
+geo = ["shapely>=2", "geopandas", "rasterio", "pyproj"]
 weather = ["requests", "xarray", "pyarrow"]
+all = ["bd-solarpv[ui,finance,geo,weather]"]
+course = ["matplotlib", "jupyterlab", "pytest", "streamlit", "plotly"]
 storage = ["NREL-PySAM"]
-gis = ["geopandas", "shapely", "rasterio", "pyproj", "folium", "leafmap"]
+gis = ["bd-solarpv[geo]", "folium", "leafmap"]
 analysis = ["numpy-financial", "SALib", "pydantic", "reportlab"]
+dev = ["pytest", "build", "wheel", "setuptools>=77"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["bdsolar", "bdsolar.*", "bdsolarpv", "bdsolarpv.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+bdsolar = ["*.schema.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

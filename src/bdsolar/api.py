@@ -1,0 +1,87 @@
+"""Shared application services. No network calls or GUI imports."""
+
+from dataclasses import replace
+from pathlib import Path
+import platform
+
+import pandas as pd
+import pvlib
+
+from . import __version__
+from .billing import balance
+from .geo import candidates
+from .pv import production
+from .schemas import Result, Scenario, SiteAssessment, load_scenario
+from .sources import read_weather
+
+
+def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
+    if not offline:
+        raise ValueError("This preview supports only local weather files")
+    project = load_scenario(source)
+    data = project.inputs
+    weather, digest = read_weather(project.directory, data["weather"])
+    frame = production(weather, data["site"], data["system"])
+    energy = float(frame.ac_kwh.sum())
+    warnings = ["Canopy and nearby building shading are unknown."]
+    if data["weather"]["kind"] == "synthetic":
+        warnings.append("Synthetic example. Do not use as measured weather.")
+    if frame.night_radiation.any():
+        warnings.append("Radiation at night was excluded using interval midpoint.")
+    if frame.closure_error_w_m2.abs().max() > 100:
+        warnings.append("Irradiance closure error exceeds 100 W/m2.")
+    summary = {
+        "ac_kwh": energy,
+        "yield_kwh_per_kwp": energy / data["system"]["capacity_kwp"],
+        "period_hours": float(frame.hours.sum()),
+        "warnings": warnings,
+        **balance(frame, data.get("rates")),
+    }
+    provenance = {
+        "inputs": data, "weather_sha256": digest, "crs": "EPSG:4326",
+        "bdsolar": __version__, "python": platform.python_version(),
+        "pvlib": pvlib.__version__, "pandas": pd.__version__,
+        "start_utc": frame.start.iloc[0].isoformat(), "end_utc": frame.end.iloc[-1].isoformat(),
+        "assumptions": ["Interval midpoint", "Isotropic sky", "Albedo 0.2",
+                        "Faiman", "PVWatts gamma -0.004/K", "Inverter efficiency 0.96"],
+        "uncertainty": "Uncalibrated screening result",
+        "tariff_revision": None, "warnings": warnings,
+    }
+    return Result(summary, frame, provenance)
+
+
+def sweep(source: str | Path | Scenario, tilts: list[float]) -> list[dict]:
+    project = load_scenario(source)
+    rows = []
+    for tilt in tilts:
+        system = dict(project.inputs["system"], tilt_deg=tilt)
+        result = simulate(replace(project, inputs=dict(project.inputs, system=system)))
+        rows.append({"tilt_deg": tilt, **result.summary})
+    return rows
+
+
+def assess_site(lat: float, lon: float, data: str | Path | None = None,
+                *, footprints: str | Path | None = None) -> SiteAssessment:
+    if not -90 <= lat <= 90 or not -180 <= lon <= 180:
+        raise ValueError("Invalid latitude or longitude")
+    roofs = candidates(lat, lon, footprints) if footprints is not None else []
+    warnings = []
+    if footprints is None:
+        warnings.append("No footprint inventory supplied.")
+    elif not roofs:
+        warnings.append("No matching footprint. Resource only.")
+    elif len(roofs) > 1:
+        warnings.append("Multiple footprints match. Select a roof explicitly.")
+    if data is None:
+        return SiteAssessment(roofs, None, warnings + ["Weather unavailable."])
+    project = load_scenario(data)
+    site = project.inputs["site"]
+    if (lat, lon) != (site["lat"], site["lon"]):
+        raise ValueError("Coordinates must match the weather scenario")
+    reference = dict(capacity_kwp=1, tilt_deg=23, azimuth_deg=180,
+                     loss_fraction=0.14, dc_ac_ratio=1.2)
+    inputs = dict(project.inputs, system=reference)
+    inputs.pop("rates", None)
+    result = simulate(replace(project, inputs=inputs))
+    return SiteAssessment(roofs, result.summary["ac_kwh"], warnings + result.summary["warnings"],
+                          result.summary["period_hours"])

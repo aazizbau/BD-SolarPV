@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "site": {
+    "lat": 23.8103,
+    "lon": 90.4125,
+    "altitude_m": 10
+  },
+  "system": {
+    "capacity_kwp": 5,
+    "tilt_deg": 23,
+    "azimuth_deg": 180,
+    "loss_fraction": 0.14,
+    "dc_ac_ratio": 1.2
+  },
+  "weather": {
+    "file": "demo.csv",
+    "kind": "synthetic",
+    "dataset": "demo-v1"
+  },
+  "rates": {
+    "import_bdt_kwh": 10,
+    "export_bdt_kwh": 3
+  }
+}

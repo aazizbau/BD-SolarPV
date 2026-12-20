@@ -1,0 +1,6 @@
+include ROADMAP.md CONTRIBUTING.md CHANGELOG.md CITATION.cff DATASETS.md
+include configs/simulation.yaml
+include examples/dhaka.json examples/demo.csv examples/roofs.geojson
+include examples/districts.csv examples/manifest.json examples/client.py
+include docs/course.md
+recursive-include tests *.py

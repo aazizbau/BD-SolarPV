@@ -1,72 +1,134 @@
 # BD-SolarPV
 
-A Python course project for exploring rooftop solar potential in Bangladesh.
-Start with [solar physics](notebooks/week01_lesson01_solar_physics.ipynb)
-and [solar geometry](notebooks/week01_lesson02_solar_geometry.ipynb).
-The [course guide](docs/course.md) links all eight weekly starter notebooks.
+A Python toolkit for rooftop photovoltaic screening in Bangladesh. A headless
+Python API, command-line tool and optional Qt desktop client share a single pvlib
+simulation. This is the **0.3.0.dev0 development preview**. Install from this
+repository. There is no published release associated with this checkout.
 
-## Setup
+[Roadmap](ROADMAP.md) · [Data notices](DATASETS.md) · [Contributing](CONTRIBUTING.md) · [Course notebooks](docs/course.md)
 
-Use Python 3.12 for the course. If this workspace already has a prepared
-`.course-env`, use these PowerShell commands. Its Python runtime lives under
-`.venv/runtimes`, so keep both directories together.
+## Run the example
 
-```powershell
-.\.course-env\Scripts\python.exe -m pytest -q
-.\.course-env\Scripts\python.exe -m streamlit run app/Home.py
-.\.course-env\Scripts\python.exe -m jupyterlab
-```
+Use Python 3.12 in a fresh environment. Run from the repository root.
 
-### Fresh checkout
-
-From the project root in Windows PowerShell, create
-a virtual environment if you do not already have one, then install the package.
-
-```powershell
-# Skip this first command when reusing .venv
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m jupyterlab
-```
-
-On Linux or WSL, use a separate environment inside the Linux filesystem.
-
-```bash
-python3.12 -m venv .venv
+```sh
+python -m venv .venv
+# Linux or macOS
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pytest -q
-python -m jupyterlab
+python -m pip install .
+bdsolar run examples/dhaka.json --offline --out outputs/dhaka
 ```
 
-For the solar elevation dashboard, run `python -m streamlit run app/Home.py`
-using the environment's Python. Change the site in [simulation.yaml](configs/simulation.yaml).
-The array settings are examples for later lessons.
+For a new Windows checkout, use PowerShell without changing execution policy.
 
-The editable install makes `bdsolarpv` available to the notebooks.
-Use `python -m pip install -r requirements-full.txt` for the later weeks,
-or install just one group, for example `python -m pip install -e ".[gis]"`.
-Dependency groups are defined in [pyproject.toml](pyproject.toml). To reproduce the tested Windows Python 3.12 package versions, add
-`-c constraints-win-py312.txt` to the Week 1 install command. Check binary package availability for your Python and platform.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\bdsolar.exe run examples/dhaka.json --out outputs/dhaka
+```
 
-## Project layout
+In the original workspace, use `.course-env\Scripts\bdsolar.exe` directly.
+Its Python 3.12 interpreter depends on the runtime in `.venv/runtimes`.
+Keep both environments. The system Python 3.15 environment is separate.
 
-- `src/bdsolarpv/` contains working physics and geometry functions. The other modules reserve space for future lessons.
-- `app/` contains the Streamlit entry point and a directory for additional pages.
-- `configs/` holds site defaults and an empty Bangladesh tariff template. Record the utility, source and effective date before using any rates.
-- `data/` holds local inputs. Follow the [data inventory](data/README.md) for provenance.
-- `outputs/` holds generated figures and tables. Git ignores datasets and outputs.
-- `tests/` checks reference values, input validation and solar position.
+## Reuse the engine
 
-## Model assumptions
+```python
+from bdsolar import assess_site, simulate, rank_districts
 
-The analytical model uses a 365-day Cooper approximation, decimal solar hours,
-a flat horizon and UTC+6 by default. Angles are degrees clockwise from north
-for azimuth, with undefined azimuth at zenith. Use timezone-aware timestamps
-with the pvlib SPA wrapper for date-specific calculations. The dashboard
-samples every five minutes. Irradiation uses trapezoidal integration of
-instantaneous W/m^2 samples against elapsed hours.
+site = assess_site(23.8103, 90.4125, data="examples/dhaka.json")
+print(site.reference_yield, site.period_hours, site.warnings)
 
-These educational calculations do not establish roof suitability, actual generation
-or regulatory eligibility. Weather, storage, GIS and economic models remain course work.
+result = simulate("examples/dhaka.json", offline=True)
+print(result.summary)
+result.export("outputs/dhaka")
+
+scores = rank_districts("examples/districts.csv", metric="reference_yield")
+print(scores)
+```
+
+The synthetic example covers **two hours**. A 5 kWp array produces about
+6.35 kWh of AC energy. Its illustrative bill difference is about 40.04 BDT.
+There is no annual extrapolation. Export writes `summary.json`, `intervals.csv`
+and `provenance.json` into the target folder, replacing files of those names.
+Exports can contain private inputs. Keep them outside public repositories.
+
+```sh
+bdsolar site --lat 23.8103 --lon 90.4125 --data examples/dhaka.json
+bdsolar cache examples/dhaka.json --out outputs/cache
+bdsolar sweep examples/dhaka.json --tilts 10 23 35
+bdsolar district rank examples/districts.csv --metric reference-yield --format csv
+python examples/client.py
+```
+
+The cache command prints the path to a portable JSON scenario. Keep it with
+its adjacent CSV. Running this snapshot verifies the weather checksum and
+requires no original source file. Treat the cache as private.
+
+Analysis commands write JSON to stdout by default. Input errors use exit code
+2 and missing optional dependencies use 3. Diagnostics go to stderr.
+
+## Optional features
+
+| Install from checkout | Use |
+| --- | --- |
+| `python -m pip install ".[ui]"` | Run `bdsolar ui`, open `examples/dhaka.json`, inspect and export the result |
+| `python -m pip install ".[geo]"` | Add `--footprints examples/roofs.geojson` to the site command |
+| `python -m pip install ".[finance]"` | Call `bdsolar.finance.cashloan` with a fully specified PySAM model |
+| `python -m pip install ".[all]"` | Desktop, GIS, finance and weather dependencies |
+| `python -m pip install -e ".[course,dev]"` | Course notebooks, Streamlit, tests and build tools |
+
+The sample point lies on two synthetic roof boundaries. Both IDs are returned.
+A missing inventory, a point outside every polygon and an ambiguous match
+have distinct warnings. No building is selected automatically. Without local
+weather, yield is unavailable. Supplied coordinates must match the scenario.
+Reference yield uses 1 kWp, 23° tilt, south, DC/AC 1.2 and 14% losses over
+the supplied period. It excludes near shading.
+
+## Input contract and assumptions
+
+Start from [the scenario](examples/dhaka.json) and [schema v1](src/bdsolar/scenario.schema.json).
+The weather file path is relative to the scenario. Use a local CSV with
+explicit start and end timestamps including UTC offsets. Intervals must be
+ordered, contiguous and positive. Use mean GHI, DNI and DHI in W/m²,
+air temperature in °C, wind speed in m/s and optional interval load in kWh.
+Include a dataset identifier, weather kind and, where available, retrieval
+time and SHA-256. The reader converts timestamps to UTC, preserves leap days
+and rejects missing samples. Exported input hashes cover the original CSV bytes.
+
+The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman
+temperature, PVWatts DC with −0.004/K, explicit fractional losses and a
+96% nominal inverter. Check the per-interval night and irradiance closure
+diagnostics. Large intervals across sunrise and sunset reduce accuracy.
+
+Optional flat import and export rates represent a user-defined scenario.
+They exclude Bangladesh tariff rules, demand charges, taxes and credit carry.
+Omit rates to leave billing unavailable. The optional Cashloan adapter accepts
+8,760 hourly kW values, explicit model inputs and one reconciled benefit per
+analysis year. See [the integration test](tests/test_optional.py). The adapter
+does not infer financial parameters from a two-hour simulation.
+
+District ranking accepts pre-aggregated observations for one year and scenario.
+Columns are district, year, scenario, coverage (0–1) and a metric such as
+reference_yield (annual kWh/kWp). Coverage below 90% is excluded by default.
+Ties use average rank. A single eligible district receives no relative score.
+The example contains invented identifiers. National coverage, automated
+weather retrieval, canopy shading, engineering design and verified billing
+remain on the [roadmap](ROADMAP.md). Field validation is pending.
+
+## Existing course users
+
+The original `bdsolarpv` import and `python -m streamlit run app/Home.py`
+remain available. Use `python -m jupyterlab` for the course.
+To convert the original YAML, call `bdsolar.schemas.migrate_course` with the
+YAML path, a weather dictionary, `loss_fraction` and `dc_ac_ratio`, then save
+the returned dictionary as JSON next to the weather file. The original fixed
+performance ratio is omitted to avoid double-counting losses. No other
+historical format has been verified.
+
+## Release status
+
+See [CHANGELOG.md](CHANGELOG.md). The repository includes packaging tests
+and a manual TestPyPI workflow. Code licensing and publication require
+maintainer review. The supplied roadmap is a proposal based on a different
+baseline. This README describes the implemented interfaces.
