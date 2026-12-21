@@ -11,6 +11,7 @@ from . import __version__
 from .billing import balance
 from .geo import candidates
 from .pv import production
+from .quality import ABSOLUTE_WARNING, DEFAULT_MODE, quality_counts, quality_provenance
 from .schemas import Result, Scenario, SiteAssessment, load_scenario
 from .sources import read_weather
 
@@ -21,6 +22,9 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     project = load_scenario(source)
     data = project.inputs
     weather, digest = read_weather(project.directory, data["weather"])
+    mode = data["weather"].get("irradiance_qc_mode", DEFAULT_MODE)
+    # Attach the scenario policy to the input frame, separate from measured columns.
+    weather.attrs["irradiance_qc_mode"] = mode
     frame = production(weather, data["site"], data["system"])
     energy = float(frame.ac_kwh.sum())
     warnings = ["Canopy and nearby building shading are unknown."]
@@ -35,9 +39,13 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
             f"Modelled solar horizon crossing in {crossings} {unit}. "
             "Midpoint estimates near sunrise or sunset may be less accurate."
         )
-    if frame.closure_error_w_m2.abs().max() > 100:
-        warnings.append("Irradiance closure error exceeds 100 W/m2.")
+    qc = quality_counts(frame.irradiance_qc)
+    if qc["warned"] or qc["failed"]:
+        warnings.append(f"Irradiance QC: {qc['warned']} WARN, {qc['failed']} FAIL.")
+    if frame.closure_error_w_m2.abs().max() > ABSOLUTE_WARNING:
+        warnings.append(f"Irradiance closure error exceeds {ABSOLUTE_WARNING:g} W/m2.")
     summary = {
+        "irradiance_qc": qc,
         "ac_kwh": energy,
         "yield_kwh_per_kwp": energy / data["system"]["capacity_kwp"],
         "period_hours": float(frame.hours.sum()),
@@ -45,6 +53,7 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         **balance(frame, data.get("rates")),
     }
     provenance = {
+        "irradiance_qc": quality_provenance(mode),
         "inputs": data, "weather_sha256": digest, "crs": "EPSG:4326",
         "bdsolar": __version__, "python": platform.python_version(),
         "pvlib": pvlib.__version__, "pandas": pd.__version__,

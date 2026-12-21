@@ -145,6 +145,103 @@ non-finite or out-of-range temperature. The error identifies the data record
 starting at 1 after the header. The reader never converts Kelvin, fills gaps,
 interpolates, clips temperatures or drops invalid records.
 
+## Irradiance consistency screening
+
+Set `irradiance_qc_mode` in the scenario's `weather` object. The Python API,
+CLI and desktop client read the same schema version 1 setting. These two
+examples show alternative weather sections for the supplied Dhaka project.
+
+```json
+{
+  "weather": {
+    "file": "demo.csv", "dataset": "demo-v1", "kind": "synthetic",
+    "irradiance_qc_mode": "warn"
+  }
+}
+```
+
+```json
+{
+  "weather": {
+    "file": "demo.csv", "dataset": "demo-v1", "kind": "synthetic",
+    "irradiance_qc_mode": "strict"
+  }
+}
+```
+
+- **warn** is the default when the field is omitted. Generation uses the
+  original measurements even for failed records. Review the counts before
+  interpreting the energy total.
+- **strict** rejects the first WARN or FAIL before plane-of-array irradiance
+  or power is calculated. The error includes the one-based data record, UTC
+  bounds, components, reason and applicable tolerance. The CLI returns exit
+  code 2 with JSON on stderr and writes no results for the rejected run.
+  NOT_EVALUATED alone does not prevent simulation.
+
+### Calculation and thresholds
+
+Let G, B and D denote interval-mean GHI, DNI and DHI in W/m². Let z be the
+apparent solar zenith at the interval midpoint in degrees. The dimensionless
+projection μ is zero at and below the modelled horizon.
+
+```text
+μ = max(0, cos(z × π / 180))
+component_sum_w_m2 = D + B × μ
+closure_error_w_m2 = G − component_sum_w_m2
+closure_ratio = G / component_sum_w_m2
+```
+
+A positive residual means measured GHI exceeds the projected sum. The ratio
+is dimensionless and blank when the denominator is zero. A numeric ratio
+may be retained for diagnostics even when the interval is excluded from
+classification by ratio. The independent absolute-error warning remains
+active when any absolute residual exceeds 100 W/m² in a completed run.
+
+For ordinary daylight without a horizon crossing, apply these inclusive
+ratio bounds when the component sum is **greater than 50 W/m²**.
+
+| Apparent zenith | Accepted ratio |
+| --- | --- |
+| Below 75° | 0.92 through 1.08 |
+| 75° through less than 90° | 0.85 through 1.15 |
+
+The screening uses a small floating-point allowance at the ratio and
+component-sum boundaries. The following table gives the decision order.
+See `irradiance_qc` and `irradiance_qc_reason` in `intervals.csv`.
+
+| Classification | Condition | Reason |
+| --- | --- | --- |
+| NOT_EVALUATED | Endpoints differ in daylight status | `horizon_crossing` |
+| NOT_EVALUATED | Midpoint z ≥ 90° | `nighttime` |
+| FAIL | G = 0 and either D > 0 or both B > 0 and μ > 0 | `zero_ghi_with_positive_components` |
+| FAIL | G > 50 W/m² and component sum = 0 | `positive_ghi_without_components` |
+| NOT_EVALUATED | Remaining component sums ≤ 50 W/m² | `low_irradiance` |
+| WARN | Ratio outside the applicable bounds | `ratio_outside_tolerance` |
+| PASS | Ratio within the applicable bounds | `consistent` |
+
+The two FAIL rules are BD-SolarPV checks and take precedence over low signal.
+The `irradiance_qc` summary counts records in each class. Its
+`evaluated_fraction` is (passed + warned + failed) / total, so excluded
+observations never increase the pass count. Provenance records the effective
+mode, method, thresholds, reference and limitations.
+
+### Scientific scope
+
+The ratio bands adapt the global-to-summed-shortwave comparison in
+[Long and Dutton, BSRN Global Network recommended QC tests, V2.0, page 3](https://bsrn.awi.de/fileadmin/user_upload/bsrn.awi.de/Publications/BSRN_recommended_QC_tests_V2.pdf).
+The original comparison's upper zenith band extends beyond 90° to below
+93°. Here the wider band begins at exactly 75°, night starts at 90°, and
+exactly 50 W/m² is excluded from the ratio test. We also exclude horizon
+crossings and add the contradiction rules above. Other BSRN tests, including
+physically possible and extremely rare limits, are outside this screen.
+
+Mean DNI multiplied by a midpoint projection can differ from the mean of
+the instantaneous projected beam, especially with rapidly changing clouds
+or low solar elevation. Review warnings against the source time convention
+and instrument data. PASS indicates consistency under this screen only.
+Synthetic examples exercise the software and establish neither full BSRN
+compliance nor field accuracy.
+
 ## Model assumptions
 
 The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman

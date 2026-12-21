@@ -88,6 +88,11 @@
             "tmy"
           ]
         },
+        "irradiance_qc_mode": {
+          "type": "string",
+          "enum": ["warn", "strict"],
+          "default": "warn"
+        },
         "retrieved_at": {
           "type": "string",
           "minLength": 1
