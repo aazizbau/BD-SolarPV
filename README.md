@@ -85,13 +85,42 @@ weather, yield is unavailable. Supplied coordinates must match the scenario.
 Reference yield uses 1 kWp, 23° tilt, south, DC/AC 1.2 and 14% losses over
 the supplied period. It excludes near shading.
 
-## Input contract and assumptions
+## Weather CSV specification
 
 Start from [the scenario](examples/dhaka.json) and [schema v1](src/bdsolar/scenario.schema.json).
-The weather file path is relative to the scenario. Use a local CSV with
-explicit start and end timestamps including UTC offsets. Intervals must be
-ordered, contiguous and positive. Use mean GHI, DNI and DHI in W/m²,
-air temperature in °C, wind speed in m/s and optional interval load in kWh.
+The weather file path is relative to the scenario. Supply a comma-separated
+UTF-8 file with or without a BOM. LF and CRLF are supported. Use the exact
+lowercase names below in any order.
+
+| Column | Required | Meaning and units |
+| --- | --- | --- |
+| `start`, `end` | Yes | ISO 8601 timestamps with an explicit offset such as `+06:00` or `Z` |
+| `ghi` | Yes | Mean global horizontal irradiance (W/m²) |
+| `dni` | Yes | Mean direct normal irradiance (W/m²) |
+| `dhi` | Yes | Mean diffuse horizontal irradiance (W/m²) |
+| `temp_air` | Yes | Ambient air temperature (°C) |
+| `wind_speed` | Yes | Wind speed (m/s) |
+| `load_kwh` | Only for billing with rates | Energy consumed during the interval (kWh) |
+
+Column names must be nonempty, free of surrounding whitespace and unique
+under Unicode case folding. Extra metadata columns follow the same rules.
+Their values are ignored in calculations. Enclose fields containing commas,
+double quotes or line breaks in double quotes. Double any embedded double quote.
+
+Include at least one data record. Every logical record must have exactly as
+many fields as the header, including placeholders for empty metadata. Blank
+records and extra delimiters are invalid. A final newline is optional. An
+empty measurement field fails numerical validation even when the width is correct.
+Intervals must be ordered, contiguous and positive.
+
+This synthetic example includes a quoted metadata field.
+
+```csv
+start,end,ghi,dni,dhi,temp_air,wind_speed,load_kwh,station
+2026-03-21T11:00:00+06:00,2026-03-21T11:30:00+06:00,740,700,120,29,2,2,"Dhaka, BD"
+2026-03-21T11:30:00+06:00,2026-03-21T12:00:00+06:00,810,750,125,30,2,0.5,"Dhaka, BD"
+```
+
 Include a dataset identifier, weather kind and, where available, retrieval
 time and SHA-256. The reader converts timestamps to UTC, preserves leap days
 and rejects missing samples. Exported input hashes cover the original CSV bytes.
@@ -103,6 +132,8 @@ The reader rejects the entire input at the first missing, non-numeric, boolean,
 non-finite or out-of-range temperature. The error identifies the data record
 starting at 1 after the header. The reader never converts Kelvin, fills gaps,
 interpolates, clips temperatures or drops invalid records.
+
+## Model assumptions
 
 The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman
 temperature, PVWatts DC with −0.004/K, explicit fractional losses and a
