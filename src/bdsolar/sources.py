@@ -14,6 +14,8 @@ import pandas as pd
 # and climatological quality-control policies.
 MIN_AMBIENT_TEMP_C = -90.0
 MAX_AMBIENT_TEMP_C = 60.0
+# Provisional upper limit for the midpoint solar-position approximation.
+MAX_WEATHER_INTERVAL = pd.Timedelta(hours=1)
 
 _REQUIRED_COLUMNS = ("start", "end", "ghi", "dni", "dhi", "temp_air", "wind_speed")
 _WEATHER_COLUMNS = (*_REQUIRED_COLUMNS, "load_kwh")
@@ -125,6 +127,55 @@ def _validate_ambient_temperature(raw: pd.Series, data: bytes) -> pd.Series:
     )
 
 
+def _validate_weather_intervals(frame: pd.DataFrame) -> None:
+    """Normalise interval bounds to UTC and validate them before computing hours."""
+    limit = f"Maximum supported duration is {MAX_WEATHER_INTERVAL // pd.Timedelta(minutes=1)} minutes."
+    for col in ("start", "end"):
+        text = frame[col].astype(str)
+        offset = text.str.contains(r"(?:Z|[+-]\d\d:\d\d)$", na=False)
+        parsed = pd.to_datetime(text, utc=True, format="ISO8601", errors="coerce")
+        invalid = ~offset | parsed.isna()
+        if invalid.any():
+            i = int(invalid.argmax())
+            reason = "invalid timestamp" if offset.iloc[i] else "missing explicit UTC offset"
+            raise ValueError(
+                f"Weather data record {i + 1}: {reason} in {col} "
+                f"(start={frame.start.iloc[i]}, end={frame.end.iloc[i]}). "
+                f"Duration unavailable. {limit}"
+            )
+        frame[col] = parsed
+
+    duration = frame.end - frame.start
+    previous_end = frame.end.shift()
+    disconnected = previous_end.notna() & frame.start.ne(previous_end)
+    invalid = (duration <= pd.Timedelta(0)) | (duration > MAX_WEATHER_INTERVAL) | disconnected
+    if invalid.any():
+        i = int(invalid.argmax())
+        start, end, delta = frame.start.iloc[i], frame.end.iloc[i], duration.iloc[i]
+        if delta == pd.Timedelta(0):
+            reason = "zero duration"
+        elif delta < pd.Timedelta(0):
+            reason = "negative duration"
+        elif delta > MAX_WEATHER_INTERVAL:
+            reason = "unsupported duration"
+        elif ((frame.start.iloc[:i] == start) & (frame.end.iloc[:i] == end)).any():
+            reason = "duplicate interval"
+        elif start < frame.start.iloc[i - 1]:
+            reason = "interval out of order"
+        elif start < previous_end.iloc[i]:
+            reason = "overlapping intervals"
+        else:
+            reason = "gap between intervals"
+        if disconnected.iloc[i]:
+            reason += f" (previous end={previous_end.iloc[i].isoformat()})"
+        raise ValueError(
+            f"Weather data record {i + 1}: {reason}. Start={start.isoformat()}, "
+            f"end={end.isoformat()}, duration={delta}. {limit} "
+            "Supply contiguous hourly or sub-hourly interval-mean weather data."
+        )
+    frame["hours"] = duration.dt.total_seconds() / 3600
+
+
 def read_weather(directory: Path, spec: dict) -> tuple[pd.DataFrame, str]:
     data = (directory / spec["file"]).read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -137,13 +188,7 @@ def read_weather(directory: Path, spec: dict) -> tuple[pd.DataFrame, str]:
     )
     fields = [name for name in _WEATHER_COLUMNS[2:] if name in frame]
     frame = frame[["start", "end", *fields]].copy()
-    for col in ("start", "end"):
-        if not frame[col].astype(str).str.contains(r"(?:Z|[+-]\d\d:\d\d)$").all():
-            raise ValueError("Weather timestamps require an explicit UTC offset")
-        frame[col] = pd.to_datetime(frame[col], utc=True, format="ISO8601")
-    frame["hours"] = (frame.end - frame.start).dt.total_seconds() / 3600
-    if (frame.hours <= 0).any() or (frame.start != frame.end.shift()).iloc[1:].any():
-        raise ValueError("Weather intervals must be positive and contiguous")
+    _validate_weather_intervals(frame)
     for col in fields:
         if col == "temp_air":
             frame[col] = _validate_ambient_temperature(frame[col], data)

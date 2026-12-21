@@ -17,6 +17,14 @@ def production(weather: pd.DataFrame, site: dict, system: dict) -> pd.DataFrame:
         dni, ghi, dhi, albedo=0.2, model="isotropic",
     )["poa_global"]
     result = weather.copy()
+    # Contiguous intervals share endpoints. Evaluate each boundary once and
+    # use the midpoint model's strict daytime threshold (90° is night).
+    boundaries = pd.DatetimeIndex(pd.concat([weather.start, weather.end.tail(1)]))
+    boundary_sun = pvlib.solarposition.get_solarposition(
+        boundaries, site["lat"], site["lon"], altitude=site["altitude_m"]
+    )
+    daylight = boundary_sun.apparent_zenith.to_numpy() < 90
+    result["solar_horizon_crossing"] = daylight[:-1] != daylight[1:]
     result["night_radiation"] = (zenith >= 90) & ((ghi + dni + dhi) > 0)
     result["closure_error_w_m2"] = ghi - dhi - dni * np.maximum(np.cos(np.radians(zenith)), 0)
     result["poa_w_m2"] = np.where(zenith < 90, poa, 0)

@@ -112,7 +112,18 @@ Include at least one data record. Every logical record must have exactly as
 many fields as the header, including placeholders for empty metadata. Blank
 records and extra delimiters are invalid. A final newline is optional. An
 empty measurement field fails numerical validation even when the width is correct.
-Intervals must be ordered, contiguous and positive.
+
+Supply **interval-mean weather** for intervals longer than zero and at most
+**60 minutes**. This upper limit is provisional. After converting both timestamps
+to UTC, the reader checks elapsed time and requires each start to equal the
+previous end. Durations may vary within a file. Gaps, duplicates, overlaps and
+out-of-order records are rejected without resampling. Each interval's energy
+uses its actual duration.
+
+Daily averages cannot be used directly. A single solar position cannot
+represent daylight and darkness over a whole day. For example, the midpoint
+of a noon-to-noon interval is midnight, so the model would discard all
+daylight generation. Supply hourly or finer weather from the source.
 
 This synthetic example includes a quoted metadata field.
 
@@ -139,7 +150,18 @@ interpolates, clips temperatures or drops invalid records.
 The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman
 temperature, PVWatts DC with −0.004/K, explicit fractional losses and a
 96% nominal inverter. Check the per-interval night and irradiance closure
-diagnostics. Large intervals across sunrise and sunset reduce accuracy.
+diagnostics.
+
+The boolean `solar_horizon_crossing` in `intervals.csv` flags intervals whose
+start and end differ in daylight status. The model uses pvlib apparent solar
+zenith below 90° for daylight and 90° or above for night. The summary warns
+how many intervals cross this modelled horizon. Local buildings, trees and
+terrain are excluded.
+
+The flag is diagnostic only. Power still uses the interval midpoint. An hourly
+interval can include daylight with a nighttime midpoint, or darkness with a
+daytime midpoint. This can bias estimates in either direction. Finer weather
+data can better resolve sunrise and sunset.
 
 Optional flat import and export rates represent a user-defined scenario.
 They exclude Bangladesh tariff rules, demand charges, taxes and credit carry.

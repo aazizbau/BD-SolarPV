@@ -28,6 +28,13 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         warnings.append("Synthetic example. Do not use as measured weather.")
     if frame.night_radiation.any():
         warnings.append("Radiation at night was excluded using interval midpoint.")
+    crossings = int(frame.solar_horizon_crossing.sum())
+    if crossings:
+        unit = "interval" if crossings == 1 else "intervals"
+        warnings.append(
+            f"Modelled solar horizon crossing in {crossings} {unit}. "
+            "Midpoint estimates near sunrise or sunset may be less accurate."
+        )
     if frame.closure_error_w_m2.abs().max() > 100:
         warnings.append("Irradiance closure error exceeds 100 W/m2.")
     summary = {
