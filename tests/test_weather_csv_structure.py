@@ -227,3 +227,70 @@ def test_cli_json(tmp_path, rows, project, capsys, malformed):
     assert "weather csv" in error["message"].lower()
     if malformed == "width":
         assert "data record 2 contains 9 fields" in error["message"]
+
+
+@pytest.mark.parametrize("name", ["g\x00hi", "load_\x00kwh", "load_kwh\x00_backup"])
+def test_nul_header(tmp_path, rows, name):
+    if name.endswith("_backup"):
+        for i, row in enumerate(rows):
+            row.insert(-1, name if i == 0 else "999")
+    else:
+        rows[0][COLUMNS.index(name.replace("\x00", ""))] = name
+    write_csv(tmp_path, rows, bom=True)
+    with pytest.raises(ValueError, match=r"weather CSV header: NUL byte \(0x00\)"):
+        read(tmp_path)
+
+
+@pytest.mark.parametrize("column,record", [
+    ("start", 1), ("end", 3), ("ghi", 1), ("dni", 2), ("dhi", 3),
+    ("temp_air", 1), ("wind_speed", 2), ("load_kwh", 3),
+])
+def test_nul_weather_field(tmp_path, rows, column, record):
+    index = COLUMNS.index(column)
+    value = rows[record][index]
+    rows[record][index] = value[:1] + "\x00" + value[1:]
+    path = write_csv(tmp_path, rows)
+    assert b"\x00" in path.read_bytes()
+    with pytest.raises(ValueError, match=rf"data record {record}: NUL byte"):
+        read(tmp_path)
+
+
+@pytest.mark.parametrize("note", ["Dhaka,\x00 BD", "first line\nsecond\x00 line"])
+def test_nul_quoted_metadata(tmp_path, rows, note):
+    for i, row in enumerate(rows):
+        row.append("note" if i == 0 else "ঢাকা\nBD")
+    rows[2][-1] = note
+    write_csv(tmp_path, rows, bom=True, ending="\r\n")
+    with pytest.raises(ValueError, match="data record 2: NUL byte"):
+        read(tmp_path)
+
+
+def test_nul_before_pandas_and_production(tmp_path, rows, project, monkeypatch):
+    rows[1][2] = "7\x0040"
+    write_csv(tmp_path, rows)
+    parse = Mock(side_effect=AssertionError("pandas received NUL"))
+    produce = Mock(side_effect=AssertionError("PV received NUL"))
+    monkeypatch.setattr(sources.pd, "read_csv", parse)
+    monkeypatch.setattr(api, "production", produce)
+    with pytest.raises(ValueError, match="NUL byte"):
+        api.simulate(project)
+    parse.assert_not_called()
+    produce.assert_not_called()
+
+
+def test_checksum_precedes_nul(tmp_path, rows):
+    rows[1][5] = "2\x009"
+    write_csv(tmp_path, rows)
+    with pytest.raises(ValueError, match="Weather SHA-256 mismatch"):
+        sources.read_weather(tmp_path, {"file": "demo.csv", "sha256": "0" * 64})
+
+
+def test_cli_nul(tmp_path, rows, project, capsys):
+    rows[1][5] = "2\x009"
+    write_csv(tmp_path, rows)
+    assert main(["run", str(project)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    error = json.loads(captured.err)
+    assert error["error"] == "invalid_input"
+    assert "data record 1: NUL byte" in error["message"]

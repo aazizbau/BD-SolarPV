@@ -89,7 +89,8 @@ the supplied period. It excludes near shading.
 
 Start from [the scenario](examples/dhaka.json) and [schema v1](src/bdsolar/scenario.schema.json).
 The weather file path is relative to the scenario. Supply a comma-separated
-UTF-8 file with or without a BOM. LF and CRLF are supported. Use the exact
+UTF-8 file with or without a BOM. Embedded NUL bytes (0x00) are prohibited
+everywhere, including metadata. LF and CRLF are supported. Use the exact
 lowercase names below in any order.
 
 | Column | Required | Meaning and units |

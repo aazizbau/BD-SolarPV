@@ -23,6 +23,8 @@ def _weather_csv_lines(stream: TextIOWrapper) -> Iterator[str]:
     """Keep decoding and bare-quote errors attached to the active CSV record."""
     quoted = False
     for line in stream:
+        if "\x00" in line:
+            raise csv.Error("NUL byte (0x00) is not allowed")
         # Delay reporting a bad byte until csv.reader consumes its physical
         # line, even when TextIOWrapper has read ahead into subsequent rows.
         if not line.isascii() and re.search(r"[\udc80-\udcff]", line):
