@@ -96,6 +96,14 @@ Include a dataset identifier, weather kind and, where available, retrieval
 time and SHA-256. The reader converts timestamps to UTC, preserves leap days
 and rejects missing samples. Exported input hashes cover the original CSV bytes.
 
+Supply ambient air temperature in `temp_air` as degrees Celsius. The provisional
+software limits are **−90 °C to 60 °C inclusive**. Decode provider-specific
+missing-value markers before ingestion and convert Kelvin to Celsius yourself.
+The reader rejects the entire input at the first missing, non-numeric, boolean,
+non-finite or out-of-range temperature. The error identifies the data record
+starting at 1 after the header. The reader never converts Kelvin, fills gaps,
+interpolates, clips temperatures or drops invalid records.
+
 The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman
 temperature, PVWatts DC with −0.004/K, explicit fractional losses and a
 96% nominal inverter. Check the per-interval night and irradiance closure
