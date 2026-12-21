@@ -1,5 +1,6 @@
 """Shared application services. No network calls or GUI imports."""
 
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 import platform
@@ -19,6 +20,10 @@ from .sources import read_weather
 def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     if not offline:
         raise ValueError("This preview supports only local weather files")
+    # Files already parse into fresh inputs. For editable scenarios, validate
+    # and run the same private snapshot that will be recorded in provenance.
+    if isinstance(source, Scenario):
+        source = replace(source, inputs=deepcopy(source.inputs))
     project = load_scenario(source)
     data = project.inputs
     weather, digest = read_weather(project.directory, data["weather"])
@@ -61,7 +66,7 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         "assumptions": ["Interval midpoint", "Isotropic sky", "Albedo 0.2",
                         "Faiman", "PVWatts gamma -0.004/K", "Inverter efficiency 0.96"],
         "uncertainty": "Uncalibrated screening result",
-        "tariff_revision": None, "warnings": warnings,
+        "tariff_revision": None, "warnings": warnings.copy(),
     }
     return Result(summary, frame, provenance)
 

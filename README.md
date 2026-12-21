@@ -53,6 +53,29 @@ There is no annual extrapolation. Export writes `summary.json`, `intervals.csv`
 and `provenance.json` into the target folder, replacing files of those names.
 Exports can contain private inputs. Keep them outside public repositories.
 
+### Reuse an editable scenario
+
+Each simulation validates its own snapshot of the scenario inputs. You can
+change a setting for the next run without changing an earlier result.
+
+```python
+from bdsolar import load_scenario, simulate
+
+project = load_scenario("examples/dhaka.json")
+small = simulate(project)
+project.inputs["system"]["capacity_kwp"] = 10
+large = simulate(project)
+
+assert small.provenance["inputs"]["system"]["capacity_kwp"] == 5
+assert large.provenance["inputs"]["system"]["capacity_kwp"] == 10
+```
+
+Provenance records the inputs used, weather file SHA-256, assumptions,
+quality settings and a separate copy of the warnings. Keep the original
+weather file or cache the scenario for replay. Returned results remain
+editable. Direct changes to a result will appear in subsequent exports
+of that result. Snapshot isolation provides no tamper protection.
+
 ```sh
 bdsolar site --lat 23.8103 --lon 90.4125 --data examples/dhaka.json
 bdsolar cache examples/dhaka.json --out outputs/cache
