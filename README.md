@@ -267,6 +267,8 @@ compliance nor field accuracy.
 
 ## Model assumptions
 
+See the [independent PV physics checks](docs/validation/pv_physics.md) for equations, benchmark results and tolerances.
+
 The model uses midpoint solar position, isotropic sky, albedo 0.2, Faiman
 temperature, PVWatts DC with −0.004/K, explicit fractional losses and a
 96% nominal inverter. Check the per-interval night and irradiance closure
