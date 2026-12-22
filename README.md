@@ -2,8 +2,9 @@
 
 A Python toolkit for rooftop photovoltaic screening in Bangladesh. A headless
 Python API, command-line tool and optional Qt desktop client share a single pvlib
-simulation. This is the **0.3.0.dev0 development preview**. Install from this
-repository. There is no published release associated with this checkout.
+simulation. Install this development preview from the repository.
+
+**Current version:** `0.3.0.dev0`
 
 [Roadmap](ROADMAP.md) · [Data notices](DATASETS.md) · [Contributing](CONTRIBUTING.md) · [Course notebooks](docs/course.md)
 
@@ -312,7 +313,9 @@ historical format has been verified.
 
 ## Release status
 
-See [CHANGELOG.md](CHANGELOG.md). The repository includes packaging tests
-and a manual TestPyPI workflow. Code licensing and publication require
-maintainer review. The supplied roadmap is a proposal based on a different
-baseline. This README describes the implemented interfaces.
+GitHub is authoritative for development. Milestones from 0.3.0 through
+0.9.x stay on GitHub. The first intended public PyPI release is 1.0.0,
+subject to licensing review and explicit approval. TestPyPI rehearsal
+is deferred until final stable release preparation and needs separate approval.
+See the [versioning policy](docs/development/versioning.md) and
+[changelog](CHANGELOG.md) for release rules and implemented changes.

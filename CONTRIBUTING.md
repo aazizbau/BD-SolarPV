@@ -1,10 +1,65 @@
 # Contributing
 
-Use Python 3.12 and install the checkout with `python -m pip install -e ".[dev]"`.
-Run `python -m pytest -q` and `python -m build`. For optional tests install
-`.[ui,finance,geo]`. Use synthetic inputs for regression tests and document units,
-timestamp conventions and numerical tolerances. Keep calculations independent
+## Choose a branch and describe the change
+
+Keep `main` usable. Maintainers can continue small changes directly.
+For substantial work use a short-lived branch and a reviewed pull request.
+Use `feature/weather-cache`, `fix/weather-header`, `test/inverter-clipping`,
+`docs/solar-inputs` or `release/0.3.0` as naming examples.
+
+Use a descriptive commit prefix and an imperative summary.
+
+```text
+feat: add weather cache lookup
+fix: reject corrupted weather records
+test: check inverter clipping independently
+docs: explain irradiation units
+refactor: isolate weather parsing
+perf: reuse shared interval boundaries
+ci: install EGL for Ubuntu desktop tests
+build: include the scenario schema in wheels
+chore: refresh citation metadata
+```
+
+## Verify locally
+
+Use a Python 3.12 virtual environment from the repository root.
+
+```sh
+python -m pip install -e ".[dev]"
+python -m pytest -q tests/test_version_consistency.py tests/test_pv_physics.py
+python -m pytest -q -rs
+bdsolar run examples/dhaka.json --offline
+python -m build
+```
+
+For expanded coverage install `python -m pip install -e ".[dev,geo,finance,ui,weather]"`
+and rerun the suite with `QT_QPA_PLATFORM=offscreen`. Report skipped tests.
+Justify dependency changes in `pyproject.toml`, keep optional dependencies
+in their extras and check the core install. Keep calculations independent
 of network providers and UI imports.
+
+Use synthetic, deterministic fixtures. Document units, time zones, interval
+semantics and assumptions. For scientific changes derive expected values
+independently, specify absolute and relative tolerances with justification
+and explain any change to the [physical benchmarks](docs/validation/pv_physics.md)
+or Dhaka baseline. Investigate discrepancies before updating expectations.
+Record provider, edition, licence, attribution and checksum for external data
+as described in [DATASETS.md](DATASETS.md). Verify redistribution rights.
+
+## Submit for review
+
+Link the issue or audit finding, describe scope, API and numerical impact,
+include reproduction commands and test outcomes, and flag limitations.
+Update documentation and the unreleased changelog. Wait for applicable CI
+and review before merging substantial work.
+
+Coordinate version changes with the maintainer. Start in `pyproject.toml`,
+then align the source fallback, citation, README and changelog using the
+[versioning policy and release checklist](docs/development/versioning.md).
+GitHub hosts development through 0.9.x. Defer TestPyPI until final stable
+preparation with explicit approval. Public PyPI requires separate approval
+for stable 1.0.0 or later.
 
 Before any public release, confirm authorship and code licensing, check the
 PyPI name, verify the wheel and sdist on both CI platforms and review dataset

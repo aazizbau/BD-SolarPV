@@ -6,6 +6,14 @@ Build an open Python library for Bangladesh that can answer three questions repr
 
 This roadmap is suitable for a public repository. Names, interfaces, schedules and acceptance criteria below are proposals. The package has not been published as part of this plan.
 
+**Current policy.** The 0.2.0 description below is historical design context.
+The [README](README.md) and [changelog](CHANGELOG.md) describe implemented
+features, including offline simulation, weather checks and the Python API.
+The milestones below are targets. The [versioning policy](docs/development/versioning.md)
+supersedes the early TestPyPI proposal. Development through 0.9.x stays on
+GitHub. A TestPyPI rehearsal requires explicit approval during final stable
+release preparation. The first intended public PyPI release is 1.0.0.
+
 ## 1. Start with the existing application
 
 The 0.2.0 source has a pyproject.toml distribution named bd-solarpv, the bdsolar import and console command, a Qt desktop app, pvlib modelling and an optional PySAM Cashloan adapter. Existing run, sweep and ui workflows should keep working. The current financial example assumes a fixed self-use share, constant BDT, a cash purchase and 8,760 hourly samples. It cannot reproduce a Bangladesh utility bill. The current clear-sky example is a test fixture.
@@ -136,7 +144,7 @@ Planning estimate for one lead developer with intermittent GIS, PV engineering a
 
 | Period | Proposed version | Deliverable and acceptance gate |
 |---|---|---|
-| Weeks 1–4 | 0.3 | Public API, project schema migration, wheel and sdist, CI and TestPyPI. External Python client and CLI reproduce the same fixture. |
+| Weeks 1–4 | 0.3 | Public API, project schema migration, wheel and sdist, CI and GitHub milestone review. External Python client and CLI reproduce the same fixture. |
 | Weeks 5–8 | 0.4 | Historical and TMY data, quality flags, coordinate-only reference yield and local cache. Replay the Feni weather evaluation offline. |
 | Weeks 9–14 | 0.5 | Footprint selection, roof edits, preliminary layouts, neighbouring buildings and canopy pilot. Report ablation results. |
 | Weeks 15–20 | 0.6 | Component catalogue, string feasibility, multiple orientations, energy losses and optimisation. Test against known designs. |
@@ -150,6 +158,6 @@ Planning estimate for one lead developer with intermittent GIS, PV engineering a
 1. **Week 1** — audit distribution and import names, select a code licence such as BSD-3-Clause after ownership review, create README, CONTRIBUTING, CITATION.cff, CHANGELOG, dataset notices and a versioned scenario schema. Record current energy and financial outputs as regression fixtures.
 2. **Week 2** — expose a small typed public API, migrate 0.2.0 inputs, add JSON errors and an independent client example. Verify that a headless import never loads Qt.
 3. **Week 3** — build data manifests, provider mocks, offline caching, a footprint selection fixture and one deliberately ambiguous point. Inventory actual imagery and station dates before allocating field effort.
-4. **Week 4** — test clean wheel and sdist installs on Windows and Linux. Verify optional PySAM and GIS dependency support for each Python version. Rehearse TestPyPI, verify attribution and publish a tagged preview only after maintainer approval.
+4. **Week 4** — test clean wheel and sdist installs on Windows and Linux. Verify optional PySAM and GIS dependency support for each Python version. Verify attribution and prepare a GitHub milestone for maintainer review.
 
 Use [PyPA packaging guidance](https://packaging.python.org/en/latest/tutorials/packaging-projects/) and [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/) with GitHub Actions. Keep code versions separate from atlas, rule and data releases. Do not store API secrets, private roof records or national rasters in the source distribution.

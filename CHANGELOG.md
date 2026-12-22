@@ -2,9 +2,38 @@
 
 ## 0.3.0.dev0 (unreleased)
 
+### Added
+
 - Introduce the bd-solarpv distribution, bdsolar API and CLI, and optional Qt client.
 - Add offline interval PV screening, energy balance and example flat rates.
 - Add local footprint matching, pre-aggregated district ranking and a low-level Cashloan adapter.
+
+### Changed
+
+- Restructure the course scaffold as an installable package with optional dependencies (dcca1ab).
 - Preserve bdsolarpv imports and the Streamlit course app from 0.1.0.dev0.
 
 There is no 0.2 input format in this checkout. Only the supplied course YAML has a migration helper.
+
+### Fixed
+
+- SCI-001 (a283224) rejects invalid ambient temperatures before simulation.
+- SCI-002 validates weather CSV headers and record structure before parsing
+  (611818f) and rejects embedded NUL bytes (d5fe916).
+- SCI-003 (8f7e5a2) checks interval durations and continuity and flags
+  intervals crossing the modelled solar horizon.
+- SCI-004 (f003af1) screens irradiance consistency with warnings and optional strict rejection.
+- ARCH-001 (3e82a8f) isolates simulation inputs and provenance from mutable references.
+
+### Testing
+
+- Run Windows and Ubuntu GitHub Actions for core and expanded dependencies,
+  including wheel and sdist checks (dcca1ab). Install EGL for Ubuntu Qt tests (3b7f21d).
+- TEST-001 (9321ad8) adds independent physical benchmarks from irradiance
+  transposition through AC energy integration.
+- Check source version consistency across packaging, citation and documentation.
+
+### Documentation
+
+- Record the [independent codebase audit](docs/audits/01_codebase_audit.md) (dfee4fa).
+- Document [GitHub milestones and publication approvals](docs/development/versioning.md).
