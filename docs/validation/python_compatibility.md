@@ -6,26 +6,32 @@ samples that range and makes no claim about later minors or free-threaded builds
 
 | Runner | Python | Development profiles | Step 1.4.2 CI evidence |
 |---|---|---|---|
-| ubuntu-latest | 3.12 | core, expanded | Pending |
-| ubuntu-latest | 3.13 | core, expanded | Pending |
-| ubuntu-latest | 3.14 | core, expanded | Pending |
-| windows-latest | 3.12 | core, expanded | Pending |
-| windows-latest | 3.13 | core, expanded | Pending |
-| windows-latest | 3.14 | core, expanded | Pending |
+| ubuntu-latest | 3.12 | core, expanded | Both passed |
+| ubuntu-latest | 3.13 | core, expanded | Both passed |
+| ubuntu-latest | 3.14 | core, expanded | Both passed |
+| windows-latest | 3.12 | core, expanded | Both passed |
+| windows-latest | 3.13 | core, expanded | Both passed |
+| windows-latest | 3.14 | core, expanded | Both passed |
 
 Each row represents two independent jobs. Core installs `.[dev]` and
 verifies the base artifacts. Expanded installs `.[dev,geo,finance,ui,weather]`
 and verifies the artifacts with `[all]`. Each job runs pytest with skip
 reasons, builds both distributions and invokes the
-[clean installation verifier](package_installation.md). Expect 12 jobs
-and 24 independent installation checks when all jobs reach verification.
+[clean installation verifier](package_installation.md).
+
+[Step 1.4.2 run 51052844446](https://github.com/aazizbau/BD-SolarPV/actions/runs/51052844446)
+passed all 12 jobs and 24 clean installations at commit
+`a9c707bce25f8c54897903f1816ff36b50e4ea05`. Each of the six core jobs
+passed 351 tests with three expected skips for footprint selection, desktop
+and Cashloan. Each of the six expanded jobs passed 354 tests.
+The four [individual-extra jobs](optional_dependencies.md) were added later.
 
 ## Evidence and limits
 
 On Windows CPython 3.12.16 the existing development environment passed
 354 tests with no skips. It lacked GeoPandas, Rasterio, pyproj and xarray.
 Step 1.4.1 separately verified both profiles and both artifacts on that
-interpreter. Neither result substitutes for the new CI matrix. Python
+interpreter. Python
 3.13 and 3.14 were unavailable locally.
 
 An additional Windows 3.15.3 environment failed collection in pvlib 0.8.1
@@ -48,7 +54,7 @@ a matching wheel for each target. Versions here are observations, not pins.
 
 Tags alone cannot confirm dependency resolution, native library loading
 or runtime behaviour. Minimum versions, individual extras, course and
-analysis tooling remain outside this matrix. See [PKG-002](../audits/README.md).
+analysis tooling remain outside this 12-job matrix. See [PKG-002](../audits/README.md).
 
 ## Reproduce one job
 

@@ -14,9 +14,17 @@ Local evidence for 0.3.0.dev0 on Windows with CPython 3.12.16 covers
 both profiles and both artifacts. All four passed. Both source checks
 were repeated with unique archive URLs to confirm independent builds.
 
-Step 1.4.2 configures a [12-job matrix](../validation/python_compatibility.md)
-for Windows and Ubuntu on CPython 3.12, 3.13 and 3.14. CI results are pending.
-Before closure, review both platforms for the same revision,
-verify minimum dependency versions and other supported Python minors,
-and cover the supported combinations of individual extras. One successful
-resolver selection per profile cannot establish that wider compatibility.
+Step 1.4.2 passed the [12-job matrix](../validation/python_compatibility.md)
+for Windows and Ubuntu on CPython 3.12, 3.13 and 3.14.
+[Run 51052844446](https://github.com/aazizbau/BD-SolarPV/actions/runs/51052844446)
+at `a9c707bce25f8c54897903f1816ff36b50e4ea05` passed all 24 clean installs.
+Each core job passed 351 tests with three expected skips. Each expanded
+job passed 354 tests.
+
+Step 1.4.3A adds four [individual-extra checks](../validation/optional_dependencies.md)
+on Ubuntu CPython 3.12. Local Windows CPython 3.12.16 verification passed
+all eight individual wheel and source installs, including functional checks.
+Review the pending Ubuntu CI results separately. Minimum
+dependency versions, broader combinations of extras and other supported
+Python minors remain open. A single resolver selection cannot establish
+that wider compatibility.

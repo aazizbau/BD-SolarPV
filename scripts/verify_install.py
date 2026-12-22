@@ -25,8 +25,12 @@ EXPECTED = {
     "self_use_kwh": 2.9986202618821274, "import_kwh": 0.5013797381178728,
     "export_kwh": 3.3513746510356164, "savings_bdt": 40.04032657192812,
 }
-OPTIONAL = ("PySAM.Cashloan", "PySide6.QtWidgets", "shapely", "geopandas",
-            "rasterio", "pyproj", "requests", "xarray", "pyarrow")
+OPTIONAL = {
+    "ui": ("PySide6.QtWidgets",),
+    "finance": ("PySAM.Cashloan",),
+    "geo": ("shapely", "geopandas", "rasterio", "pyproj"),
+    "weather": ("requests", "xarray", "pyarrow"),
+}
 
 
 def require(condition, detail):
@@ -61,6 +65,73 @@ def check_exports(folder, summary):
     return rows
 
 
+def check_ui(result):
+    from PySide6.QtWidgets import QApplication
+    from bdsolar.ui import create_window
+
+    app = QApplication.instance() or QApplication([])
+    window = create_window()
+    try:
+        window.run_project(str(Path("dhaka.json").resolve()))
+        require(window.worker.wait(30000), "desktop simulation timed out")
+        app.processEvents()
+        require(window.result.summary == result.summary, "desktop and API disagree")
+        require(window.save_button.isEnabled(), "desktop export disabled")
+    finally:
+        require(window.close(), "desktop refused to close")
+        app.processEvents()
+
+
+def check_finance():
+    import PySAM.Cashloan as model
+    from bdsolar.finance import cashloan
+
+    # Same representative-year fixture and absolute tolerance as test_optional.py.
+    inputs = model.default("PVWattsResidential").export()
+    inputs.pop("Outputs")
+    inputs["Lifetime"]["system_use_lifetime_output"] = 0
+    for key in ("gen", "annual_energy_value"):
+        inputs["SystemOutput"].pop(key, None)
+    years = int(inputs["FinancialParameters"]["analysis_period"])
+    charges = inputs["ChargesByMonth"]
+    charges["true_up_credits_ym"] = [[0] * 12] * (years + 1)
+    charges["utility_bill_w_sys"] = [0] * (years + 1)
+    charges["utility_bill_wo_sys"] = [0] + [100] * years
+    values = [100] * years
+    npv = cashloan(inputs, [1.0] * 8760, values)["npv"]
+    require(math.isclose(npv, -20210.2844, abs_tol=0.1, rel_tol=0), f"Cashloan NPV {npv}")
+    for length in (8759, 8784):
+        try:
+            cashloan(inputs, [1.0] * length, values)
+        except ValueError as exc:
+            require("8760" in str(exc), f"unexpected Cashloan error: {exc}")
+        else:
+            raise ValueError(f"Cashloan accepted {length} samples")
+
+
+def check_geo():
+    from bdsolar import assess_site
+
+    for lat, lon, expected in (
+        (23.8103, 90.4124, ["A"]), (23.8103, 90.4126, ["B"]),
+        (23.8103, 90.4125, ["A", "B"]), (23, 90, []),
+    ):
+        site = assess_site(lat, lon, footprints="roofs.geojson")
+        require(site.candidates == expected, f"roofs at {lat}, {lon}: {site.candidates}")
+
+
+def check_weather(result):
+    import xarray as xr
+    import pyarrow.parquet as pq
+
+    # Use weather ingested by the installed application, without provider calls.
+    weather = result.intervals[["ghi", "dni", "dhi", "temp_air", "wind_speed"]]
+    weather.to_parquet("weather.parquet", engine="pyarrow", index=False)
+    restored = pq.read_table("weather.parquet").to_pandas()
+    xr.testing.assert_identical(xr.Dataset.from_dataframe(weather.reset_index(drop=True)),
+                                xr.Dataset.from_dataframe(restored))
+
+
 def probe(profile, version, archive, digest):
     """Executed by the temporary interpreter from a copy outside the checkout."""
     prefix = Path(sys.prefix).resolve()
@@ -90,10 +161,21 @@ def probe(profile, version, archive, digest):
     result = bdsolar.simulate("dhaka.json", offline=True)
     result.export("api")
     Path("api.json").write_text(json.dumps(result.summary, allow_nan=False), encoding="utf8")
-    if profile == "all":
-        for module in OPTIONAL:
+    # Exercise core first. Transitive imports are allowed in every profile.
+    for extra, modules in OPTIONAL.items():
+        if profile not in (extra, "all"):
+            continue
+        for module in modules:
             print("Importing", module, flush=True)
             importlib.import_module(module)
+    if profile == "ui":
+        check_ui(result)
+    elif profile == "finance":
+        check_finance()
+    elif profile == "geo":
+        check_geo()
+    elif profile == "weather":
+        check_weather(result)
 
 
 def verify(profile, archive, version, work):
@@ -116,12 +198,15 @@ def verify(profile, archive, version, work):
     env["PATH"] = str(scripts) + os.pathsep + env.get("PATH", "")
     for fixture in ("dhaka.json", "demo.csv"):
         shutil.copyfile(ROOT / "examples" / fixture, work / fixture)
+    if profile == "geo":
+        shutil.copyfile(ROOT / "examples/roofs.geojson", work / "roofs.geojson")
     shutil.copyfile(__file__, work / "probe.py")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     if archive.name.endswith(".tar.gz"):
         # A unique file URL prevents reuse of another run's locally built wheel.
         archive = shutil.copyfile(archive, work / archive.name)
-    requirement = "bd-solarpv" + ("[all]" if profile == "all" else "") + " @ " + archive.as_uri()
+    extra = "" if profile == "core" else f"[{profile}]"
+    requirement = f"bd-solarpv{extra} @ {archive.as_uri()}"
     run(python, "-I", "-m", "pip", "install", requirement)
     run(python, "-I", "-m", "pip", "check")
     run(python, "-I", "probe.py", "--probe", profile, version, archive, digest)
@@ -141,7 +226,7 @@ def verify(profile, archive, version, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", required=True, choices=["core", "all"])
+    parser.add_argument("--profile", required=True, choices=["core", "all", *OPTIONAL])
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]

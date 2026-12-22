@@ -11,10 +11,16 @@ access to a package index. The simulation runs offline.
 
 ## What each run covers
 
-| Profile | Requirement | Additional import checks |
+| Profile | Requirement | Verification |
 |---|---|---|
 | `core` | Local artifact with base dependencies | Both Python packages and headless API/CLI without requesting extras |
 | `all` | Same artifact with `[all]` | PySAM.Cashloan, PySide6.QtWidgets, shapely, geopandas, rasterio, pyproj, requests, xarray and pyarrow |
+| `ui` | Artifact with `[ui]` | Offscreen desktop simulation and shutdown |
+| `finance` | Artifact with `[finance]` | Cashloan reference NPV and invalid input lengths |
+| `geo` | Artifact with `[geo]` | GIS imports and synthetic footprint selection |
+| `weather` | Artifact with `[weather]` | Offline weather data and Parquet round-trip |
+
+See [individual-extra verification](optional_dependencies.md) for commands and evidence.
 
 The wheel tests the packaged files directly. For the source archive pip
 resolves build requirements and builds an installable wheel. Each source
@@ -24,9 +30,9 @@ separate temporary venv without system site packages. No development
 installation or prior artifact installation is reused. pip may reuse
 downloaded dependencies. The verifier clears inherited Python path settings,
 runs the probe in isolated mode, uses absolute executable paths and sets
-Qt to offscreen. It copies only the probe and the two Dhaka inputs outside
-the checkout along with the source archive for sdist runs. Temporary
-environments are removed on completion or failure.
+Qt to offscreen. It copies the probe and two Dhaka inputs outside the
+checkout. Geo adds the synthetic footprints and sdist runs copy the source
+archive. Temporary environments are removed on completion or failure.
 
 The verifier checks pip's recorded local archive path and SHA-256,
 `pip check`, distribution name, project and runtime versions, module
