@@ -81,7 +81,8 @@ and `release/*` for milestone preparation. See the
 [contribution guide](../../CONTRIBUTING.md) for commit examples and tests.
 
 [Package tests](../../.github/workflows/tests.yml) run on push and pull
-request on Windows and Ubuntu with core and expanded extras. They run
+request on Windows and Ubuntu with core and expanded extras across
+[CPython 3.12–3.14](../validation/python_compatibility.md). They run
 pytest, build both artifacts and exercise the offline CLI and Python client
 outside the checkout in a [fresh environment per artifact](../validation/package_installation.md).
 These jobs do not publish.

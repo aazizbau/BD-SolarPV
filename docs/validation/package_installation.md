@@ -4,7 +4,8 @@
 the packaged application with only its declared requirements. Source-first
 pytest and a development environment can hide missing files or dependencies.
 Run [the verifier](../../scripts/verify_install.py) from a checkout with
-Python 3.12, venv, ensurepip and a build frontend. The verifier itself uses
+one of the [matrix interpreters](python_compatibility.md), venv, ensurepip
+and a build frontend. The examples use Python 3.12. The verifier itself uses
 only the standard library. Building and installing normally need network
 access to a package index. The simulation runs offline.
 

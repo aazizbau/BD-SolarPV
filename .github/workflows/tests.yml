@@ -4,10 +4,12 @@ permissions:
   contents: read
 jobs:
   test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }} / ${{ matrix.extras }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
         extras: [dev, "dev,geo,finance,ui,weather"]
     runs-on: ${{ matrix.os }}
     env:
@@ -16,14 +18,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
+      - name: Report platform and interpreter
+        run: |
+          python -c "import platform, sys; print(platform.platform()); print(sys.version)"
+          python -m pip --version
       - name: Install Qt EGL runtime on Ubuntu
         if: matrix.os == 'ubuntu-latest' && contains(matrix.extras, 'ui')
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libegl1
-      - run: python -m pip install ".[${{ matrix.extras }}]"
-      - run: python -m pytest -q
-      - run: python -m build
+      - name: Install development dependencies
+        run: python -m pip install ".[${{ matrix.extras }}]"
+      - name: Report installed versions
+        run: python -m pip list --format=freeze
+      - name: Run tests and report skip reasons
+        run: python -m pytest -q -rs
+      - name: Build wheel and source distribution
+        run: python -m build
       - name: Verify clean wheel and sdist installations
         run: python scripts/verify_install.py --profile ${{ matrix.extras == 'dev' && 'core' || 'all' }}
