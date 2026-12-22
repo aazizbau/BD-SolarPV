@@ -83,7 +83,8 @@ and `release/*` for milestone preparation. See the
 [Package tests](../../.github/workflows/tests.yml) run on push and pull
 request on Windows and Ubuntu with core and expanded extras. They run
 pytest, build both artifacts and exercise the offline CLI and Python client
-outside the checkout after reinstalling each artifact. These jobs do not publish.
+outside the checkout in a [fresh environment per artifact](../validation/package_installation.md).
+These jobs do not publish.
 
 The [TestPyPI workflow](../../.github/workflows/testpypi.yml) accepts only
 manual dispatch. It builds and tests on Ubuntu, then its dependent job

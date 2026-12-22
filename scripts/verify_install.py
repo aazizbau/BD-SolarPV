@@ -1,0 +1,170 @@
+"""Verify a wheel and sdist independently with Python 3.12+ and stdlib only."""
+
+import argparse
+import csv
+import hashlib
+import importlib
+from importlib import metadata
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED = {
+    "ac_kwh": 6.349994912917744, "period_hours": 2, "load_kwh": 3.5,
+    "self_use_kwh": 2.9986202618821274, "import_kwh": 0.5013797381178728,
+    "export_kwh": 3.3513746510356164, "savings_bdt": 40.04032657192812,
+}
+OPTIONAL = ("PySAM.Cashloan", "PySide6.QtWidgets", "shapely", "geopandas",
+            "rasterio", "pyproj", "requests", "xarray", "pyarrow")
+
+
+def require(condition, detail):
+    if not condition:
+        raise ValueError(detail)
+
+
+def compare(label, actual, expected):
+    require(math.isfinite(actual) and math.isclose(actual, expected, abs_tol=1e-9, rel_tol=1e-10),
+            f"{label}: got {actual}, expected {expected}")
+
+
+def check_exports(folder, summary):
+    saved = json.loads((folder / "summary.json").read_text("utf8"))
+    require(saved == summary, f"{folder} summary export differs")
+    provenance = json.loads((folder / "provenance.json").read_text("utf8"))
+    require(isinstance(provenance, dict) and provenance, f"{folder} missing provenance")
+    for key, expected in EXPECTED.items():
+        compare(f"{folder} {key}", summary[key], expected)
+    require(summary["irradiance_qc"]["passed"] == 3, f"{folder} QC summary")
+    require("Synthetic example. Do not use as measured weather." in summary["warnings"],
+            f"{folder} missing synthetic warning")
+    with (folder / "intervals.csv").open(encoding="utf8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    require(len(rows) == 3, f"{folder} expected three intervals")
+    for i, row in enumerate(rows, 1):
+        require(row["irradiance_qc"] == "PASS", f"{folder} QC record {i}")
+        for key in ("hours", "poa_w_m2", "dc_w", "ac_w", "ac_kwh", "load_kwh"):
+            require(math.isfinite(float(row[key])), f"{folder} nonfinite {key} record {i}")
+    for column, key in (("ac_kwh", "ac_kwh"), ("hours", "period_hours"), ("load_kwh", "load_kwh")):
+        compare(f"{folder} CSV {column}", sum(float(r[column]) for r in rows), summary[key])
+    return rows
+
+
+def probe(profile, version, archive, digest):
+    """Executed by the temporary interpreter from a copy outside the checkout."""
+    prefix = Path(sys.prefix).resolve()
+    require(prefix == Path("env").resolve() and sys.prefix != sys.base_prefix, "wrong venv")
+    dist = metadata.distribution("bd-solarpv")
+    require(dist.name == "bd-solarpv" and dist.version == version,
+            f"unexpected distribution {dist.name} {dist.version}")
+    origin = json.loads(dist.read_text("direct_url.json") or "{}")
+    url = urlsplit(origin["url"])
+    require(url.scheme == "file" and Path(url2pathname(url.path)).samefile(archive),
+            f"wrong installation source {url}")
+    require(origin["archive_info"]["hashes"]["sha256"] == digest, "artifact digest mismatch")
+    for name in ("bdsolar", "bdsolarpv"):
+        location = Path(importlib.import_module(name).__file__).resolve()
+        require(location.is_relative_to(prefix) and
+                location == dist.locate_file(f"{name}/__init__.py").resolve(),
+                f"unexpected {name} location {location}")
+        print(name, location)
+    import bdsolar
+
+    require(bdsolar.__version__ == version, "bdsolar version mismatch")
+    schema = dist.locate_file("bdsolar/scenario.schema.json")
+    require(json.loads(schema.read_text("utf8")), "empty schema")
+    entries = dist.entry_points.select(group="console_scripts", name="bdsolar")
+    require([ep.value for ep in entries] == ["bdsolar.cli:main"], "wrong CLI entry point")
+
+    result = bdsolar.simulate("dhaka.json", offline=True)
+    result.export("api")
+    Path("api.json").write_text(json.dumps(result.summary, allow_nan=False), encoding="utf8")
+    if profile == "all":
+        for module in OPTIONAL:
+            print("Importing", module, flush=True)
+            importlib.import_module(module)
+
+
+def verify(profile, archive, version, work):
+    require(not work.resolve().is_relative_to(ROOT), "choose a temporary directory outside the repository")
+    env = {k: v for k, v in os.environ.items()
+           if not k.upper().startswith("PYTHON") and k.upper() not in
+           {"VIRTUAL_ENV", "PIP_TARGET", "PIP_PREFIX", "PIP_USER", "PIP_NO_DEPS", "PIP_PYTHON"}}
+    env.update(PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1", QT_QPA_PLATFORM="offscreen",
+               PIP_CONFIG_FILE=os.devnull, PIP_DISABLE_PIP_VERSION_CHECK="1")
+    scripts = work / "env" / ("Scripts" if os.name == "nt" else "bin")
+    python = scripts / ("python.exe" if os.name == "nt" else "python")
+    cli = scripts / ("bdsolar.exe" if os.name == "nt" else "bdsolar")
+
+    def run(*args, capture=False):
+        print("Running", *args, flush=True)
+        return subprocess.run(args, cwd=work, env=env, check=True, text=True,
+                              stdout=subprocess.PIPE if capture else None).stdout
+
+    run(sys.executable, "-I", "-m", "venv", "env")
+    env["PATH"] = str(scripts) + os.pathsep + env.get("PATH", "")
+    for fixture in ("dhaka.json", "demo.csv"):
+        shutil.copyfile(ROOT / "examples" / fixture, work / fixture)
+    shutil.copyfile(__file__, work / "probe.py")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if archive.name.endswith(".tar.gz"):
+        # A unique file URL prevents reuse of another run's locally built wheel.
+        archive = shutil.copyfile(archive, work / archive.name)
+    requirement = "bd-solarpv" + ("[all]" if profile == "all" else "") + " @ " + archive.as_uri()
+    run(python, "-I", "-m", "pip", "install", requirement)
+    run(python, "-I", "-m", "pip", "check")
+    run(python, "-I", "probe.py", "--probe", profile, version, archive, digest)
+    run(cli, "--help")
+    require(run(cli, "--version", capture=True).strip() == version, "CLI version mismatch")
+    cli_summary = json.loads(run(cli, "run", "dhaka.json", "--offline", "--out", "cli", capture=True))
+    api_summary = json.loads((work / "api.json").read_text("utf8"))
+    api_rows = check_exports(work / "api", api_summary)
+    cli_rows = check_exports(work / "cli", cli_summary)
+    for key in EXPECTED:
+        compare(f"CLI vs API {key}", cli_summary[key], api_summary[key])
+    for i, (a, b) in enumerate(zip(api_rows, cli_rows, strict=True), 1):
+        for key in ("hours", "poa_w_m2", "dc_w", "ac_w", "ac_kwh", "load_kwh"):
+            compare(f"CLI vs API record {i} {key}", float(a[key]), float(b[key]))
+    print(json.dumps(api_summary), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", required=True, choices=["core", "all"])
+    parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
+    args = parser.parse_args()
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]
+    failed = False
+    for pattern in ("*.whl", "*.tar.gz"):
+        label = f"{platform.system()} {args.profile} {pattern}"
+        try:
+            matches = list(args.dist_dir.resolve().glob(pattern))
+            require(len(matches) == 1, f"expected one {pattern} in {args.dist_dir}, found {matches}")
+            archive = matches[0]
+            label = f"{platform.system()} {args.profile} {archive.name}"
+            print(f"Verifying {label}", flush=True)
+            with tempfile.TemporaryDirectory(prefix="bdsolar-") as directory:
+                verify(args.profile, archive, version, Path(directory))
+            print(f"PASS {label}", flush=True)
+        except Exception as exc:
+            failed = True
+            print(f"FAIL {label}: {exc}", file=sys.stderr, flush=True)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--probe"]:
+        probe(*sys.argv[2:])
+    else:
+        sys.exit(main())
