@@ -46,8 +46,23 @@ covers finite aggregation, monetary products, savings and rejection before
 export. The API raises ValueError and the CLI returns invalid_input with
 exit code 2. Regression tests check fresh and existing output directories.
 
-## TEST-002 — Open, partially addressed
+[Step 1.5.1 run 51325196607](https://github.com/aazizbau/BD-SolarPV/actions/runs/51325196607)
+at `fbb4dfa29d3830ea2d702826c91629131ca8ff14` passed all 17 jobs and
+34 clean installations with identical Dhaka summaries. Expanded jobs
+passed 422 tests each. Core jobs passed 419 with three expected skips.
+
+## TEST-002 — Closed for the specified regression coverage
 
 Step 1.5.1 covers interval conservation, missing loads and prices, hand-worked
-bills and seeded decimal references. The PySAM portion remains open for
-explicit Cashloan assumptions and independent annuity sensitivity checks.
+bills and seeded decimal references. Step 1.5.2 adds the
+[explicit PySAM fixture and independent NPV checks](../validation/financial_regression.md).
+The 25-year annual benefit of 100 produced an incremental NPV of
+977.5018635061715 against 977.5018635061669 rounded from Decimal.
+This closes the regression gap without validating the full financial model.
+
+## FIN-001 and FIN-002 — Open for Step 1.5.3
+
+Cashloan still accepts conflicting benefit and utility bill arrays.
+Reconciliation and settlement accounting remain open under FIN-001.
+Currency conversion, unit normalization and JSON-safe handling of
+unavailable metrics remain open under FIN-002.

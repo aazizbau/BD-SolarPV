@@ -6,6 +6,12 @@ same meter over the same intervals. Each row already contains energy in
 kWh. Duration was applied when converting AC power to energy. Applying
 it again would undercount short intervals.
 
+[Step 1.5.1 run 51325196607](https://github.com/aazizbau/BD-SolarPV/actions/runs/51325196607)
+at `fbb4dfa29d3830ea2d702826c91629131ca8ff14` passed 17 jobs and
+34 independent installations with identical Dhaka summaries. Expanded
+jobs passed 422 tests each. Core jobs passed 419 with three expected skips.
+The [Cashloan regression](financial_regression.md) uses separate synthetic inputs.
+
 ## Interval and period identities
 
 For generation G and consumption L, both finite and nonnegative, define
