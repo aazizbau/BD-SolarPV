@@ -24,7 +24,13 @@ job passed 354 tests.
 Step 1.4.3A adds four [individual-extra checks](../validation/optional_dependencies.md)
 on Ubuntu CPython 3.12. Local Windows CPython 3.12.16 verification passed
 all eight individual wheel and source installs, including functional checks.
-Review the pending Ubuntu CI results separately. Minimum
-dependency versions, broader combinations of extras and other supported
-Python minors remain open. A single resolver selection cannot establish
-that wider compatibility.
+[Run 51056474367](https://github.com/aazizbau/BD-SolarPV/actions/runs/51056474367)
+at `a3ed2f1491f605876981d0983e6c85bb2eef0685` passed all 16 jobs and
+32 clean installations, including all four individual Ubuntu profiles.
+
+Step 1.4.3B adds [minimum core verification](../validation/minimum_dependencies.md)
+for Ubuntu Python 3.12. Its CI result is pending. On Windows Python 3.12.16,
+351 tests passed with three expected skips and both constrained artifacts
+passed. PyYAML 6.0.1 was tested instead of the declared 6.0 floor because
+6.0 lacks a matching wheel. Optional dependency floors,
+broader combinations of extras and other supported Python minors remain open.

@@ -24,7 +24,11 @@ passed all 12 jobs and 24 clean installations at commit
 `a9c707bce25f8c54897903f1816ff36b50e4ea05`. Each of the six core jobs
 passed 351 tests with three expected skips for footprint selection, desktop
 and Cashloan. Each of the six expanded jobs passed 354 tests.
-The four [individual-extra jobs](optional_dependencies.md) were added later.
+The four [individual-extra jobs](optional_dependencies.md) passed alongside
+this matrix in [Step 1.4.3A run 51056474367](https://github.com/aazizbau/BD-SolarPV/actions/runs/51056474367)
+at `a3ed2f1491f605876981d0983e6c85bb2eef0685` (16 jobs, 32 clean installs).
+Step 1.4.3B adds a separate [minimum core job](minimum_dependencies.md)
+on Ubuntu Python 3.12, bringing the workflow to 17 jobs and 34 artifact checks.
 
 ## Evidence and limits
 

@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -132,10 +133,29 @@ def check_weather(result):
                                 xr.Dataset.from_dataframe(restored))
 
 
-def probe(profile, version, archive, digest):
+def check_constraints(path):
+    """Require one unconditional exact pin per line, never silently skip a pin."""
+    pins = 0
+    for number, line in enumerate(Path(path).read_text("utf-8-sig").splitlines(), 1):
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        match = re.fullmatch(r"([\w.-]+)\s*==\s*([\w.+!-]+)", line)
+        require(match, f"{path}:{number}: expected name==version")
+        name, expected = match.groups()
+        actual = metadata.version(name)
+        print(f"Installed {name}=={actual}", flush=True)
+        require(actual == expected, f"{name}: installed {actual}, expected {expected}")
+        pins += 1
+    require(pins, f"No exact pins in {path}")
+
+
+def probe(profile, version, archive, digest, constraints=None):
     """Executed by the temporary interpreter from a copy outside the checkout."""
     prefix = Path(sys.prefix).resolve()
     require(prefix == Path("env").resolve() and sys.prefix != sys.base_prefix, "wrong venv")
+    if constraints:
+        check_constraints(constraints)
     dist = metadata.distribution("bd-solarpv")
     require(dist.name == "bd-solarpv" and dist.version == version,
             f"unexpected distribution {dist.name} {dist.version}")
@@ -178,7 +198,7 @@ def probe(profile, version, archive, digest):
         check_weather(result)
 
 
-def verify(profile, archive, version, work):
+def verify(profile, archive, version, work, constraints=None):
     require(not work.resolve().is_relative_to(ROOT), "choose a temporary directory outside the repository")
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith("PYTHON") and k.upper() not in
@@ -207,9 +227,13 @@ def verify(profile, archive, version, work):
         archive = shutil.copyfile(archive, work / archive.name)
     extra = "" if profile == "core" else f"[{profile}]"
     requirement = f"bd-solarpv{extra} @ {archive.as_uri()}"
-    run(python, "-I", "-m", "pip", "install", requirement)
+    options = ["--constraint", constraints] if constraints else []
+    run(python, "-I", "-m", "pip", "install", *options, requirement)
     run(python, "-I", "-m", "pip", "check")
-    run(python, "-I", "probe.py", "--probe", profile, version, archive, digest)
+    if constraints:
+        run(python, "-I", "-m", "pip", "list", "--format=freeze")
+    run(python, "-I", "probe.py", "--probe", profile, version, archive, digest,
+        *([constraints] if constraints else []))
     run(cli, "--help")
     require(run(cli, "--version", capture=True).strip() == version, "CLI version mismatch")
     cli_summary = json.loads(run(cli, "run", "dhaka.json", "--offline", "--out", "cli", capture=True))
@@ -228,7 +252,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", required=True, choices=["core", "all", *OPTIONAL])
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
+    parser.add_argument("--constraints", type=Path, help="File of exact name==version pins")
     args = parser.parse_args()
+    if args.constraints:
+        args.constraints = args.constraints.resolve()
+        if not args.constraints.is_file():
+            parser.error(f"Missing constraints file: {args.constraints}")
     version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]
     failed = False
     for pattern in ("*.whl", "*.tar.gz"):
@@ -240,7 +269,7 @@ def main():
             label = f"{platform.system()} {args.profile} {archive.name}"
             print(f"Verifying {label}", flush=True)
             with tempfile.TemporaryDirectory(prefix="bdsolar-") as directory:
-                verify(args.profile, archive, version, Path(directory))
+                verify(args.profile, archive, version, Path(directory), args.constraints)
             print(f"PASS {label}", flush=True)
         except Exception as exc:
             failed = True

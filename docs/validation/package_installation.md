@@ -22,6 +22,15 @@ access to a package index. The simulation runs offline.
 
 See [individual-extra verification](optional_dependencies.md) for commands and evidence.
 
+For [minimum core verification](minimum_dependencies.md), append
+`--constraints constraints/min-core-py312.txt` to the core command.
+The verifier resolves the path before changing directories and supplies it
+to pip for each installation. It lists the resolved versions and checks
+each pin against installed distribution metadata. Use one unconditional
+`name==version` per line with optional comments. Missing distributions,
+mismatched version strings and unsupported pin syntax fail verification.
+Without this option the verifier keeps its normal resolver-selected behaviour.
+
 The wheel tests the packaged files directly. For the source archive pip
 resolves build requirements and builds an installable wheel. Each source
 archive gets a unique temporary file URL so pip cannot reuse a wheel built
@@ -92,7 +101,7 @@ Synthetic example. Do not use as measured weather.
 - For Qt import failures check the OS runtime libraries. Offscreen mode
   still requires the Qt shared libraries.
 - A passing run covers the resolved versions on that interpreter and OS.
-  PKG-002 remains open for other supported Python minors, declared minimum
+  PKG-002 remains open for other supported Python minors, optional minimum
   versions and additional dependency combinations. Imports do not exercise
   full optional workflows. The fixture checks regression consistency only.
   These checks do not publish artifacts.

@@ -86,8 +86,11 @@ Local verification on Windows x86-64 with CPython 3.12.16 and
 | weather | PASS | PASS |
 
 The [Step 1.4.2 evidence](python_compatibility.md) covers core and combined
-extras. The new workflow adds four Ubuntu Python 3.12 jobs, each with two
-artifact checks. These jobs await CI verification.
+extras. [Step 1.4.3A run 51056474367](https://github.com/aazizbau/BD-SolarPV/actions/runs/51056474367)
+at `a3ed2f1491f605876981d0983e6c85bb2eef0685` passed all 16 jobs and
+32 clean installations. All four individual profiles passed on Ubuntu
+Python 3.12 with both artifact types. These jobs used resolver-selected
+dependencies. The [minimum core check](minimum_dependencies.md) is separate.
 
 The checks do not establish interactive display behaviour, live provider
 compatibility, GIS processing beyond selection, or financial validity for

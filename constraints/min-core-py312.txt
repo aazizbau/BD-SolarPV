@@ -1,0 +1,7 @@
+# CPython 3.12 core compatibility only. tzdata has no declared floor.
+numpy==1.26.0
+scipy==1.12.0
+pandas==2.2.0
+pvlib==0.12.0
+PyYAML==6.0.1
+jsonschema==4.20.0

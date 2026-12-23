@@ -65,3 +65,27 @@ jobs:
           python -m build
       - name: Verify installed ${{ matrix.profile }} functionality
         run: python scripts/verify_install.py --profile ${{ matrix.profile }}
+
+  minimum-core:
+    name: ubuntu-latest / Python 3.12 / minimum core
+    runs-on: ubuntu-latest
+    env:
+      CONSTRAINTS: constraints/min-core-py312.txt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and check constrained development environment
+        run: |
+          python -VV
+          python -m pip --version
+          python -m pip install -c "$CONSTRAINTS" ".[dev]"
+          python -m pip check
+          python -m pip list --format=freeze
+      - name: Run tests and report skip reasons
+        run: python -m pytest -q -rs
+      - name: Build wheel and source distribution
+        run: python -m build
+      - name: Verify both artifacts with minimum core dependencies
+        run: python scripts/verify_install.py --profile core --constraints "$CONSTRAINTS"
