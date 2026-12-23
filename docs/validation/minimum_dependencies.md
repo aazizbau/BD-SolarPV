@@ -93,7 +93,11 @@ pins=constraints/min-core-py312.txt
 
 ## Coverage limits
 
-The new Ubuntu 3.12 job awaits GitHub Actions. [PKG-002](../audits/README.md)
+[Step 1.4.3B run 51319554260](https://github.com/aazizbau/BD-SolarPV/actions/runs/51319554260)
+at `eb92d2884453c33fcea3bda59eb931d751c87242` passed all 17 jobs and
+34 clean installations, including the Ubuntu 3.12 minimum job. All six
+pins were verified and all 34 Dhaka summaries were identical.
+[PKG-002](../audits/README.md)
 remains open. This check does not establish compatibility with arbitrary
 transitive versions, later Python ABIs or the lowest supported versions of
 Qt, PySAM, GIS and weather extras. Several extras have no explicit lower

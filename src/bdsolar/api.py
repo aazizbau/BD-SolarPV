@@ -9,7 +9,7 @@ import pandas as pd
 import pvlib
 
 from . import __version__
-from .billing import balance
+from .billing import _finite, _total, balance
 from .geo import candidates
 from .pv import production
 from .quality import ABSOLUTE_WARNING, DEFAULT_MODE, quality_counts, quality_provenance
@@ -31,7 +31,7 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     # Attach the scenario policy to the input frame, separate from measured columns.
     weather.attrs["irradiance_qc_mode"] = mode
     frame = production(weather, data["site"], data["system"])
-    energy = float(frame.ac_kwh.sum())
+    energy = _total(frame.ac_kwh, "ac_kwh")
     warnings = ["Canopy and nearby building shading are unknown."]
     if data["weather"]["kind"] == "synthetic":
         warnings.append("Synthetic example. Do not use as measured weather.")
@@ -52,8 +52,8 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     summary = {
         "irradiance_qc": qc,
         "ac_kwh": energy,
-        "yield_kwh_per_kwp": energy / data["system"]["capacity_kwp"],
-        "period_hours": float(frame.hours.sum()),
+        "yield_kwh_per_kwp": _finite(energy / data["system"]["capacity_kwp"], "yield_kwh_per_kwp"),
+        "period_hours": _total(frame.hours, "period_hours"),
         "warnings": warnings,
         **balance(frame, data.get("rates")),
     }

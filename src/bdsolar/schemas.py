@@ -32,13 +32,16 @@ class Result:
     provenance: dict
 
     def export(self, directory: str | Path) -> None:
+        # Validate both JSON documents before touching any existing export.
+        documents = {
+            name: json.dumps(value, indent=2, allow_nan=False) + "\n"
+            for name, value in (("summary", self.summary), ("provenance", self.provenance))
+        }
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         self.intervals.to_csv(path / "intervals.csv", index=False)
-        for name, value in [("summary", self.summary), ("provenance", self.provenance)]:
-            (path / f"{name}.json").write_text(
-                json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf8"
-            )
+        for name, text in documents.items():
+            (path / f"{name}.json").write_text(text, encoding="utf8")
 
 
 def load_scenario(source: str | Path | Scenario) -> Scenario:

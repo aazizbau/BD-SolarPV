@@ -29,8 +29,25 @@ at `a3ed2f1491f605876981d0983e6c85bb2eef0685` passed all 16 jobs and
 32 clean installations, including all four individual Ubuntu profiles.
 
 Step 1.4.3B adds [minimum core verification](../validation/minimum_dependencies.md)
-for Ubuntu Python 3.12. Its CI result is pending. On Windows Python 3.12.16,
+for Ubuntu Python 3.12. [Run 51319554260](https://github.com/aazizbau/BD-SolarPV/actions/runs/51319554260)
+at `eb92d2884453c33fcea3bda59eb931d751c87242` passed all 17 jobs and
+34 independent installations, verified all six minimum pins and returned
+identical Dhaka summaries across the 34 checks. On Windows Python 3.12.16,
 351 tests passed with three expected skips and both constrained artifacts
 passed. PyYAML 6.0.1 was tested instead of the declared 6.0 floor because
 6.0 lacks a matching wheel. Optional dependency floors,
 broader combinations of extras and other supported Python minors remain open.
+
+## FIN-003 — Closed for the reported overflow and export failures
+
+Step 1.5.1 reproduced non-finite totals and charges and signed and unsigned
+load wraparound. [Energy and billing validation](../validation/energy_balance_billing.md)
+covers finite aggregation, monetary products, savings and rejection before
+export. The API raises ValueError and the CLI returns invalid_input with
+exit code 2. Regression tests check fresh and existing output directories.
+
+## TEST-002 — Open, partially addressed
+
+Step 1.5.1 covers interval conservation, missing loads and prices, hand-worked
+bills and seeded decimal references. The PySAM portion remains open for
+explicit Cashloan assumptions and independent annuity sensitivity checks.

@@ -195,7 +195,9 @@ def read_weather(directory: Path, spec: dict) -> tuple[pd.DataFrame, str]:
             continue
         if pd.api.types.is_bool_dtype(frame[col]):
             raise ValueError(f"Expected numeric {col}")
-        values = pd.to_numeric(frame[col], errors="raise")
+        # Integer text beyond uint64 can still represent finite kWh. Request
+        # floating fallback for load and reject every parse failure below.
+        values = pd.to_numeric(frame[col], errors="coerce" if col == "load_kwh" else "raise")
         if not np.isfinite(values).all() or (values < 0).any():
             raise ValueError(f"Invalid or missing {col}")
         frame[col] = values
