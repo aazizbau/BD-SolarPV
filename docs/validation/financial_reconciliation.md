@@ -144,8 +144,13 @@ The existing NPV tolerances remain 1e−8 absolute and 1e−12 relative.
 The 26 energy-value entries must match exactly, including year zero.
 The tests repeat the calls and inspect the original inputs for mutation.
 These checks establish single application of this stream under the fixture.
-FIN-002 remains open for unit normalization, currency conversion and
-JSON-safe handling of undefined metrics.
+See [financial units](financial_units.md) for subsequent FIN-002 checks.
+
+At commit `096802514794c846b8380eefbd8e2b656cf12cba`,
+[Step 1.5.3A CI](https://github.com/aazizbau/BD-SolarPV/actions/runs/51562692133)
+passed all 17 jobs and 34 independent installations. Expanded jobs passed
+547 tests each. Core jobs passed 511 with 36 expected skips each. All
+three settlement sensitivities agreed with analytical values within 6.5e-12.
 
 ## Reproduce
 

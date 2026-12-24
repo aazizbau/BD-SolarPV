@@ -75,7 +75,17 @@ The annual, first-year and final-year settlement changes matched a single
 discounted payment stream. The caller must identify credits already embedded
 in supplied bill amounts. Raw PySAM outside this adapter has no such guard.
 
-## FIN-002 — Open
+[Step 1.5.3A CI](https://github.com/aazizbau/BD-SolarPV/actions/runs/51562692133)
+at `096802514794c846b8380eefbd8e2b656cf12cba` passed 17 jobs and 34
+installations. Expanded jobs passed 547 tests each and core jobs passed
+511 with 36 expected skips each. The three settlement sensitivities
+matched analytical references within 6.5e-12.
 
-Currency conversion, unit normalization and JSON-safe handling of
-unavailable metrics remain open under FIN-002.
+## FIN-002 — Closed for USD-native Cashloan reporting
+
+Step 1.5.3B documents [financial units and price assumptions](../validation/financial_units.md).
+Local PySAM 8.0.0 tests verified controlled monetary rescaling, defined
+and undefined IRR and paybacks, and strict JSON serialization. The raw
+adapter still emits native results. Callers remain responsible for input
+currency, price provenance and rate selection. Bangladesh-specific fiscal
+validation and integration into client displays remain outside this check.

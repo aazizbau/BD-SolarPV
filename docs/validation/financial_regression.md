@@ -138,8 +138,8 @@ The fixture uses these native scales without currency conversion.
 | Annual cash flows | 26 entries including year zero. First operating year has 8,760 kWh, energy value 100 and after-tax cash flow −1938.6867372694235. |
 
 The adapter returns raw values. Undefined metrics are neither zero nor
-valid strict JSON numbers. FIN-002 remains open for status reporting,
-JSON-safe output, unit normalization and currency conversion.
+valid strict JSON numbers. Use the separate [financial report](financial_units.md)
+for availability, strict JSON output, units and currency conversion.
 
 Tests reject 8,759 and 8,784 samples, negative or nonfinite generation,
 incorrect dimensions, short, long or nonfinite benefit vectors, lifetime

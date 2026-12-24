@@ -86,6 +86,7 @@ def check_ui(result):
 def check_finance():
     import PySAM.Cashloan as model
     from bdsolar.finance import cashloan
+    from bdsolar.financial_reporting import financial_report
 
     # Same representative-year fixture and absolute tolerance as test_optional.py.
     inputs = model.default("PVWattsResidential").export()
@@ -99,7 +100,12 @@ def check_finance():
     charges["utility_bill_w_sys"] = [0] * (years + 1)
     charges["utility_bill_wo_sys"] = [0] + [100] * years
     values = [100] * years
-    npv = cashloan(inputs, [1.0] * 8760, values)["npv"]
+    raw = cashloan(inputs, [1.0] * 8760, values)
+    npv = raw["npv"]
+    report = financial_report(raw, native_currency="USD", reporting_currency="USD",
+                              analysis_period=len(values))
+    json.dumps(report, allow_nan=False)
+    require(report["metrics"]["npv"]["value"] == npv, "Reported USD NPV changed")
     require(math.isclose(npv, -20210.2844, abs_tol=0.1, rel_tol=0), f"Cashloan NPV {npv}")
     for length in (8759, 8784):
         try:
