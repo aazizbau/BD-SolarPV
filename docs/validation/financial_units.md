@@ -1,5 +1,15 @@
 # Cashloan units and financial reporting
 
+## Step 1.5.3B verification record
+
+Maintainer-provided [CI results](https://github.com/aazizbau/BD-SolarPV/actions/runs/51566801972)
+for `78fec0c0c000e681b50db44c51e45707842d9d82` report 17 successful jobs
+and 34 independent installations. Each expanded environment passed 613
+tests. Each core environment passed 576 with 37 expected optional skips.
+All 34 Dhaka simulation summaries were identical.
+
+## Reporting scope
+
 Step 1.5.3B covers saved USD-native Cashloan dictionaries. The optional
 finance extra runs the engine. Reading results needs only core dependencies.
 The raw adapter still returns the original PySAM fields, including NaN.

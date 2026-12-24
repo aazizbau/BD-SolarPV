@@ -1,0 +1,34 @@
+package,dependency_group,declared_requirement,inspected_version,license_expression,official_source,distribution_method,bundled_in_wheel,bundled_in_sdist,verification_status,notes
+numpy,core,numpy>=1.26,2.5.5,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,https://pypi.org/pypi/numpy/2.5.5/json,separate required,no,no,installed licence text,Review bundled OpenBLAS and compiler runtime exceptions separately
+scipy,core,scipy>=1.12,1.18.1,BSD-3-Clause,https://pypi.org/pypi/scipy/1.18.1/json,separate required,no,no,installed licence text,Main text only. Review OpenBLAS and bundled runtime notices
+pandas,core,pandas>=2.2,3.1.2,BSD-3-Clause,https://pypi.org/pypi/pandas/3.1.2/json,separate required,no,no,installed licence text,Check vendored date and parsing notices
+pvlib,core,pvlib>=0.12,0.16.1,BSD-3-Clause,https://pypi.org/pypi/pvlib/0.16.1/json,separate required,no,no,installed licence text,Check separate reference databases and sample data
+tzdata,core,tzdata,2026.6,Apache-2.0,https://pypi.org/pypi/tzdata/2026.6/json,separate required,no,no,installed licence text,Check IANA data notices apart from Python packaging
+PyYAML,core,PyYAML>=6,6.0.5,MIT,https://pypi.org/pypi/PyYAML/6.0.5/json,separate required,no,no,installed licence text,Review LibYAML extension
+jsonschema,core,jsonschema>=4.20,4.26.0,MIT,https://pypi.org/pypi/jsonschema/4.26.0/json,separate required,no,no,installed licence text,Review referencing and specification data separately
+PySide6-Essentials,ui,PySide6-Essentials>=6.7,6.12.1,LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only,https://pypi.org/pypi/PySide6-Essentials/6.12.1/json,separate optional,no,no,metadata only,Metadata only. Commercial reference present. Review each Qt module and Shiboken before bundling
+NREL-PySAM,finance,"NREL-PySAM>=8,<9",8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,Review SSC and SAM API plus bundled solvers and preset provenance
+shapely,geo,shapely>=2,2.2.0,BSD-3-Clause,https://pypi.org/pypi/shapely/2.2.0/json,separate optional,no,no,installed licence text,Separate GEOS LGPL and Windows notices
+geopandas,geo,geopandas,1.2.1,BSD-3-Clause,https://pypi.org/pypi/geopandas/1.2.1/json,separate optional,no,no,sdist text + release metadata,Audit selected IO engine and geospatial stack
+rasterio,geo,rasterio,1.5.2,BSD-3-Clause,https://pypi.org/pypi/rasterio/1.5.2/json,separate optional,no,no,sdist text + release metadata,Review GDAL drivers and codecs per binary
+pyproj,geo,pyproj,3.8.0,MIT,https://pypi.org/pypi/pyproj/3.8.0/json,separate optional,no,no,sdist text + release metadata,Check PROJ database and each grid separately
+requests,weather,requests,2.34.2,Apache-2.0,https://pypi.org/pypi/requests/2.34.2/json,separate optional,no,no,installed licence text,Check CA bundle and HTTP stack
+xarray,weather,xarray,2026.12.0,Apache-2.0,https://pypi.org/pypi/xarray/2026.12.0/json,separate optional,no,no,sdist text + release metadata,Check selected array storage backends
+pyarrow,weather,pyarrow,26.0.1,Apache-2.0,https://pypi.org/pypi/pyarrow/26.0.1/json,separate optional,no,no,installed licence text,Review Arrow C++ and third-party codec notices
+matplotlib,course,matplotlib,3.11.2,Matplotlib licence (custom),https://pypi.org/pypi/matplotlib/3.11.2/json,separate optional,no,no,installed licence text,Check historical agreements and DejaVu and STIX fonts
+jupyterlab,course,jupyterlab,4.7.0,BSD-3-Clause,https://pypi.org/pypi/jupyterlab/4.7.0/json,separate optional,no,no,installed licence text,Review third-party JS and asset notices
+pytest,course,pytest,9.2.0,MIT,https://pypi.org/pypi/pytest/9.2.0/json,separate optional,no,no,installed licence text,Review plugins if included in test images
+streamlit,course,streamlit,1.68.0,Apache-2.0,https://pypi.org/pypi/streamlit/1.68.0/json,separate optional,no,no,metadata only,Metadata only. Review frontend assets and fonts
+plotly,course,plotly,7.2.0,MIT,https://pypi.org/pypi/plotly/7.2.0/json,separate optional,no,no,installed licence text,Check embedded JS and external map assets
+NREL-PySAM,storage,NREL-PySAM,8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,Review SSC and SAM API plus bundled solvers and preset provenance
+folium,gis,folium,1.0.0,MIT,https://pypi.org/pypi/folium/1.0.0/json,separate optional,no,no,sdist text + release metadata,Check generated HTML and Leaflet and tile provider terms
+leafmap,gis,leafmap,0.64.8,MIT,https://pypi.org/pypi/leafmap/0.64.8/json,separate optional,no,no,sdist text + release metadata,Check map tiles and selected backend
+numpy-financial,analysis,numpy-financial,1.1.0,BSD-3-Clause,https://pypi.org/pypi/numpy-financial/1.1.0/json,separate optional,no,no,sdist text + release metadata,Review NumPy separately
+SALib,analysis,SALib,1.6.0,MIT,https://pypi.org/pypi/SALib/1.6.0/json,separate optional,no,no,sdist text + release metadata,Review scientific dependency stack
+pydantic,analysis,pydantic,2.14.4,MIT,https://pypi.org/pypi/pydantic/2.14.4/json,separate optional,no,no,sdist text + release metadata,Review compiled pydantic-core
+reportlab,analysis,reportlab,5.2.0,BSD-3-Clause,https://pypi.org/pypi/reportlab/5.2.0/json,separate optional,no,no,sdist text + release metadata,BSD metadata with three-clause text. Check embedded fonts
+pytest,dev,pytest,9.2.0,MIT,https://pypi.org/pypi/pytest/9.2.0/json,separate optional,no,no,installed licence text,Review plugins if included in test images
+build,dev,build,1.6.1,MIT,https://pypi.org/pypi/build/1.6.1/json,separate optional,no,no,installed licence text,Build frontend only unless shipped in images
+wheel,dev,wheel,0.48.0,MIT,https://pypi.org/pypi/wheel/0.48.0/json,separate optional,no,no,installed licence text,Review tooling if redistributed
+setuptools,dev,setuptools>=77,84.2.1,MIT,https://pypi.org/pypi/setuptools/84.2.1/json,separate optional,no,no,installed licence text,Review vendored build tools in images
+setuptools,build-system,setuptools>=77,84.2.1,MIT,https://pypi.org/pypi/setuptools/84.2.1/json,separate build requirement,no,no,installed licence text,Review vendored build tools in images

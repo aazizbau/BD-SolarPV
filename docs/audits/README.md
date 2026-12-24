@@ -3,6 +3,14 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## PKG-001 — Open, release blocker
+
+The [Step 1.6A evidence review](02_licensing_and_redistribution.md) found
+no project licence in the tracked tree or either freshly built archive.
+Ownership, contributor and content rights remain unconfirmed. Complete the
+[release checklist](../licensing/release_checklist.md) and verify approved
+text and metadata in both archives before closing this finding.
+
 ## PKG-002 — Open, partially addressed
 
 Step 1.4.1 adds [independent installation checks](../validation/package_installation.md)
@@ -82,6 +90,11 @@ installations. Expanded jobs passed 547 tests each and core jobs passed
 matched analytical references within 6.5e-12.
 
 ## FIN-002 — Closed for USD-native Cashloan reporting
+
+The [Step 1.5.3B run](https://github.com/aazizbau/BD-SolarPV/actions/runs/51566801972)
+at `78fec0c0c000e681b50db44c51e45707842d9d82` passed all 17 jobs and
+34 independent installations. Expanded jobs passed 613 tests, core jobs
+passed 576 with 37 expected optional skips, and all 34 Dhaka summaries agreed.
 
 Step 1.5.3B documents [financial units and price assumptions](../validation/financial_units.md).
 Local PySAM 8.0.0 tests verified controlled monetary rescaling, defined
