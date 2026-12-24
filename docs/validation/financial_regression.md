@@ -7,6 +7,14 @@ do not independently validate the absolute cost, tax, financing or incentive
 calculations inside Cashloan. All amounts are synthetic. The assumptions
 do not represent verified Bangladesh financial or regulatory conditions.
 
+[Step 1.5.2 run 51328302981](https://github.com/aazizbau/BD-SolarPV/actions/runs/51328302981)
+at `f6712520c4413e51f79d4bccb0685b5932ce70b0` passed all 17 jobs and
+34 independent installations. Expanded jobs passed 452 tests. Core jobs
+passed 420 with 32 expected skips. All eight sensitivity schedules agreed
+with independent calculations. Maximum absolute incremental NPV error was
+approximately 9.3e−12. These counts precede the
+[annual reconciliation checks](financial_reconciliation.md).
+
 ## Controlled residential case
 
 The original [optional test](../../tests/test_optional.py) and installed
@@ -99,8 +107,9 @@ gave −21187.786244, −20210.284381 and −19232.782517 to six decimal places,
 respectively. Annual value 100 with bill difference 0 also gave
 −20210.284381. The totals matched the corresponding reconciled cases.
 No second benefit appeared from the bill arrays in this configuration.
-The historical mismatch cases are diagnostic only. FIN-001 remains open
-because the adapter accepts conflicting streams.
+These historical mismatch observations describe the original adapter and
+raw PySAM 8.0.0. Since Step 1.5.3A, conflicting inputs must raise ValueError.
+The tests retain the NPV assertions with matched annual values and bills.
 
 ### Acceptance criteria
 
@@ -129,7 +138,7 @@ The fixture uses these native scales without currency conversion.
 | Annual cash flows | 26 entries including year zero. First operating year has 8,760 kWh, energy value 100 and after-tax cash flow −1938.6867372694235. |
 
 The adapter returns raw values. Undefined metrics are neither zero nor
-valid strict JSON numbers. Step 1.5.3 retains FIN-002 for status reporting,
+valid strict JSON numbers. FIN-002 remains open for status reporting,
 JSON-safe output, unit normalization and currency conversion.
 
 Tests reject 8,759 and 8,784 samples, negative or nonfinite generation,

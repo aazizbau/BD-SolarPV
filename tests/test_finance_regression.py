@@ -142,9 +142,13 @@ def test_incremental_npv(benefits):
     (200, 100, -19232.782517), (100, 0, -20210.284381),
 ])
 def test_historical_totals(case, annual, bill_difference, historical):
-    # Deliberately replay the audit's inconsistent inputs only here (FIN-001).
+    # The raw observations remain documented. The adapter now rejects mismatches.
     inputs, generation, _ = case
     inputs["ChargesByMonth"]["utility_bill_wo_sys"] = [0] + [bill_difference] * YEARS
+    if annual != bill_difference:
+        with pytest.raises(ValueError, match="operating year 1.*difference"):
+            cashloan(inputs, generation, [annual] * YEARS)
+        inputs["ChargesByMonth"]["utility_bill_wo_sys"] = [0] + [annual] * YEARS
     observed = cashloan(inputs, generation, [annual] * YEARS)
     assert observed["npv"] == pytest.approx(historical, abs=1e-6, rel=0)
 

@@ -60,9 +60,22 @@ The 25-year annual benefit of 100 produced an incremental NPV of
 977.5018635061715 against 977.5018635061669 rounded from Decimal.
 This closes the regression gap without validating the full financial model.
 
-## FIN-001 and FIN-002 — Open for Step 1.5.3
+[Step 1.5.2 run 51328302981](https://github.com/aazizbau/BD-SolarPV/actions/runs/51328302981)
+at `f6712520c4413e51f79d4bccb0685b5932ce70b0` passed 17 jobs and 34
+independent installations. Expanded jobs passed 452 tests and core jobs
+passed 420 with 32 expected skips. All eight sensitivities agreed with
+the analytical references within about 9.3e−12 absolute incremental NPV error.
 
-Cashloan still accepts conflicting benefit and utility bill arrays.
-Reconciliation and settlement accounting remain open under FIN-001.
+## FIN-001 — Closed for annual adapter reconciliation
+
+Step 1.5.3A adds a [yearly ledger](../validation/financial_reconciliation.md).
+The adapter rejects unexplained 100-unit discrepancies before PySAM, as
+well as separate settlements combined with nonzero native credit streams.
+The annual, first-year and final-year settlement changes matched a single
+discounted payment stream. The caller must identify credits already embedded
+in supplied bill amounts. Raw PySAM outside this adapter has no such guard.
+
+## FIN-002 — Open
+
 Currency conversion, unit normalization and JSON-safe handling of
 unavailable metrics remain open under FIN-002.
