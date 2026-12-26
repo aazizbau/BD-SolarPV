@@ -155,7 +155,7 @@ Planning estimate for one lead developer with intermittent GIS, PV engineering a
 
 ### First four GitHub milestones
 
-1. **Week 1** — audit distribution and import names, select a code licence such as BSD-3-Clause after ownership review, create README, CONTRIBUTING, CITATION.cff, CHANGELOG, dataset notices and a versioned scenario schema. Record current energy and financial outputs as regression fixtures.
+1. **Week 1** — audit distribution and import names, maintain the README, contribution and citation guidance, changelog, dataset notices and versioned scenario schema. Record energy and financial regression fixtures. The maintainer approved BSD-3-Clause software and [component terms](LICENSING.md) on 26 December 2026.
 2. **Week 2** — expose a small typed public API, migrate 0.2.0 inputs, add JSON errors and an independent client example. Verify that a headless import never loads Qt.
 3. **Week 3** — build data manifests, provider mocks, offline caching, a footprint selection fixture and one deliberately ambiguous point. Inventory actual imagery and station dates before allocating field effort.
 4. **Week 4** — test clean wheel and sdist installs on Windows and Linux. Verify optional PySAM and GIS dependency support for each Python version. Verify attribution and prepare a GitHub milestone for maintainer review.

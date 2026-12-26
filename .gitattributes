@@ -1,4 +1,9 @@
 * text=auto
+LICENSE text eol=lf
+LICENSES/*.txt text eol=lf
+LICENSING.md text eol=lf
+THIRD_PARTY_NOTICES.md text eol=lf
+DATASETS.md text eol=lf
 *.py text eol=lf
 *.sh text eol=lf
 *.png binary

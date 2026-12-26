@@ -311,6 +311,16 @@ the returned dictionary as JSON next to the weather file. The original fixed
 performance ratio is omitted to avoid double-counting losses. No other
 historical format has been verified.
 
+## Licensing
+
+On 26 December 2026 MD ABDUL AZIZ BHUIYAN approved
+[BSD-3-Clause for original software](LICENSE),
+[CC BY 4.0 for original documentation](LICENSES/CC-BY-4.0.txt) and
+[CC0](LICENSES/CC0-1.0.txt) exclusively for registered original synthetic
+data. See [component scope](LICENSING.md), [third-party notices](THIRD_PARTY_NOTICES.md),
+[citation metadata](CITATION.cff) and the [dataset register](DATASETS.md).
+Research datasets require individual approval.
+
 ## Release status
 
 GitHub is authoritative for development. Milestones from 0.3.0 through

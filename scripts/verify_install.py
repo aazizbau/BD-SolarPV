@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from email.parser import BytesParser
 import hashlib
 import importlib
 from importlib import metadata
@@ -15,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tarfile
+import zipfile
 import tomllib
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
@@ -254,6 +257,29 @@ def verify(profile, archive, version, work, constraints=None):
     print(json.dumps(api_summary), flush=True)
 
 
+def check_licenses(archive):
+    """Compare archive notices and PEP 639 metadata with the checkout."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]
+    paths = project["license-files"]
+    if archive.suffix == ".whl":
+        with zipfile.ZipFile(archive) as package:
+            metadata_path, = [p for p in package.namelist() if p.endswith(".dist-info/METADATA")]
+            raw = package.read(metadata_path)
+            prefix = metadata_path.removesuffix("METADATA") + "licenses/"
+            notices = {p: package.read(prefix + p) for p in paths}
+    else:
+        with tarfile.open(archive) as package:
+            prefix = archive.name.removesuffix(".tar.gz") + "/"
+            raw = package.extractfile(prefix + "PKG-INFO").read()
+            notices = {p: package.extractfile(prefix + p).read() for p in paths}
+    info = BytesParser().parsebytes(raw, headersonly=True)
+    require(tuple(map(int, info["Metadata-Version"].split("."))) >= (2, 4), "pre-PEP 639 metadata")
+    require(sorted(info.get_all("License-File", [])) == sorted(paths), "License-File mismatch")
+    require("License" not in info and "License-Expression" not in info, "unexpected blanket licence")
+    for path, content in notices.items():
+        require(content == (ROOT / path).read_bytes(), f"changed licence content in {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", required=True, choices=["core", "all", *OPTIONAL])
@@ -274,6 +300,7 @@ def main():
             archive = matches[0]
             label = f"{platform.system()} {args.profile} {archive.name}"
             print(f"Verifying {label}", flush=True)
+            check_licenses(archive)
             with tempfile.TemporaryDirectory(prefix="bdsolar-") as directory:
                 verify(args.profile, archive, version, Path(directory), args.constraints)
             print(f"PASS {label}", flush=True)

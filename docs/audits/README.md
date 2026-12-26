@@ -5,11 +5,33 @@ revision. Follow-up evidence belongs here without changing that report.
 
 ## PKG-001 — Open, release blocker
 
-The [Step 1.6A evidence review](02_licensing_and_redistribution.md) found
-no project licence in the tracked tree or either freshly built archive.
-Ownership, contributor and content rights remain unconfirmed. Complete the
-[release checklist](../licensing/release_checklist.md) and verify approved
-text and metadata in both archives before closing this finding.
+Following the [Step 1.6A review](02_licensing_and_redistribution.md),
+MD ABDUL AZIZ BHUIYAN confirmed personal project status and approved
+[component terms](../../LICENSING.md) on 26 December 2026. Step 1.6B applies
+BSD-3-Clause to original software, CC-BY-4.0 to original documentation
+and CC0-1.0 only to registered original synthetic data within that authority.
+Research datasets require individual review.
+
+On Windows CPython 3.12, the direct wheel, sdist and wheel rebuilt from
+that sdist carried six matching License-File entries and byte-identical
+notices. The mixed payloads intentionally have no static License-Expression.
+The official CFF 1.2.0 schema accepted the software citation.
+
+The Windows NREL-PySAM 8.0.0 installation contains
+`PySAM/defaults/cashloan_pvwattsresidential.df` with SHA-256
+`f95717ba4ac603e2f92965ac9e0762182f8b2b8550f490fb3168ae3b92525971`.
+This identifies the local comparison preset. Its file is absent from the
+BD-SolarPV archives. Review the [fixture comparison](../validation/financial_regression.md)
+against the corresponding SAM release before relying on the
+[upstream development licence](https://github.com/NatLabRockies/SAM/blob/develop/LICENSE).
+
+The original missing-licence defect is corrected. Keep PKG-001 open for
+the source archive's residential fixture. The [PySAM notice](../../THIRD_PARTY_NOTICES.md)
+is included, but the provenance and any additional redistribution terms
+for the underlying SAM defaults still need confirmation. Record evidence
+or replace affected inputs with independently sourced values before closure.
+Review other external contributions and future bundles per the
+[release checklist](../licensing/release_checklist.md).
 
 ## PKG-002 — Open, partially addressed
 

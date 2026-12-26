@@ -2,7 +2,10 @@ cff-version: 1.2.0
 message: "Please cite the exact software version and each input dataset separately."
 title: "BD-SolarPV"
 type: software
+license: BSD-3-Clause
 version: "0.3.0.dev0"
 authors:
+  - family-names: "BHUIYAN"
+    given-names: "MD ABDUL AZIZ"
   - name: "BD-SolarPV contributors"
 repository-code: "https://github.com/aazizbau/BD-SolarPV"

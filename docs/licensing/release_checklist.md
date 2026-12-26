@@ -1,38 +1,36 @@
 # Redistribution readiness
 
-All approvals remain pending. Record the approver, scope, revision and
-evidence for each decision. See the [audit](../audits/02_licensing_and_redistribution.md)
+Step 1.6B records the maintainer's decisions on 26 December 2026.
+Repeat artifact checks for every release. See the [historical audit](../audits/02_licensing_and_redistribution.md)
 and [dependency inventory](dependency_inventory.csv).
 
 ## Maintainer decisions
 
-- [ ] Who holds rights in each component, and who may authorize a licence?
-- [ ] Are rights individual, joint or institutional? Do employment, funding,
-  commissioned work or assignment terms affect any contribution?
-- [ ] Who owns the original course, notebooks and examples? May they ship
-  with the library, including both course and application modules?
+- [x] MD ABDUL AZIZ BHUIYAN confirmed independent personal project status
+  and approved the [component terms](../../LICENSING.md) within his authority.
+- [x] Original software, including educational code and notebook code cells,
+  uses BSD-3-Clause. Original prose and notebook narrative use CC-BY-4.0.
+- [x] Only registered original synthetic data use CC0-1.0. Research data
+  require separate decisions. External material retains upstream terms.
 - [ ] Have external contributors and authors of adapted material granted
   sufficient rights? Which notices must be retained?
-- [ ] Should documentation and teaching materials have separate terms?
-- [ ] Which terms cover synthetic data, coordinates and derived fixtures?
-- [ ] Which code licence best fits reuse, patents and intended GUI integration?
 
 ## Pre-release gates
 
-- [ ] Obtain written ownership, contributor and code licence approvals.
+- [x] Record the approved notice and licences for original work.
 - [ ] Verify third-party excerpts, scientific references, PySAM fixture
   provenance, templates, fonts and illustrations. Prepare required notices.
-- [ ] Approve separate documentation and dataset terms where applicable.
-  Complete the example manifest and verify attribution, provider, privacy
+- [x] Register original synthetic weather, roof and district fixtures.
+- [ ] Verify attribution, provider, privacy
   and redistribution checks for raw data and derivatives.
-- [ ] Once authorized, add approved root-level text and matching SPDX
-  metadata. Define any exclusions explicitly. Review GitHub licence detection.
+- [x] Include the approved texts and scope via PEP 639 License-File metadata.
+  Omit a blanket expression for different archive contents.
+- [ ] Review GitHub licence detection after the changes reach GitHub.
 - [ ] Refresh the dependency inventory at release versions. Inspect the
   actual transitive and native payload per platform and distribution route.
   Deliver applicable notices, source, replacement or relinking instructions.
-- [ ] Build clean packages. Inspect wheel licence files and METADATA against
-  approved text and SPDX expression. Check README references and exclusions.
-- [ ] Independently inspect sdist licence files, PKG-INFO, tests, examples,
+- [x] Verify the direct wheel's six notices and METADATA locally.
+- [x] Independently inspect sdist licence files, PKG-INFO, tests, examples,
   generated metadata and the wheel rebuilt from that source.
 - [ ] Check for credentials, private paths, measurements, site details and
   data without permission. Archive evidence and artifact hashes.

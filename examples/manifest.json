@@ -1,10 +1,12 @@
 {
   "version": 1,
-  "area": "illustrative Dhaka coordinates",
+  "area": "Illustrative Dhaka examples and fictional districts",
   "datasets": [
     {
       "id": "demo-v1",
       "path": "demo.csv",
+      "license": "CC0-1.0",
+      "provenance": "Original BD-SolarPV weather and load test values for an illustrative Dhaka scenario",
       "kind": "synthetic",
       "units": "W/m², °C, m/s, kWh per interval",
       "coverage": "2026-03-21 11:00–13:00 Asia/Dhaka",
@@ -14,10 +16,25 @@
     {
       "id": "pilot-roofs",
       "path": "roofs.geojson",
+      "license": "CC0-1.0",
+      "scope": "Original invented polygons and properties only. Excludes any upstream location references.",
+      "provenance": "Two artificial rectangles near illustrative Dhaka coordinates, no surveyed footprints",
+      "units": "longitude and latitude in degrees",
       "kind": "synthetic",
       "crs": "EPSG:4326",
       "attribution": "BD-SolarPV example",
       "missing": "no inference beyond supplied features"
+    },
+    {
+      "id": "districts-v1",
+      "path": "districts.csv",
+      "kind": "synthetic",
+      "license": "CC0-1.0",
+      "provenance": "Original BD-SolarPV demonstration scores for fictional districts A, B and C",
+      "coverage": "2025 illustrative ranking without administrative boundaries",
+      "units": "coverage fraction and annual reference yield in kWh/kWp",
+      "attribution": "BD-SolarPV example",
+      "missing": "no inference about actual districts"
     }
   ]
 }

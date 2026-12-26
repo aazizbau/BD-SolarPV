@@ -7,7 +7,7 @@ tzdata,core,tzdata,2026.6,Apache-2.0,https://pypi.org/pypi/tzdata/2026.6/json,se
 PyYAML,core,PyYAML>=6,6.0.5,MIT,https://pypi.org/pypi/PyYAML/6.0.5/json,separate required,no,no,installed licence text,Review LibYAML extension
 jsonschema,core,jsonschema>=4.20,4.26.0,MIT,https://pypi.org/pypi/jsonschema/4.26.0/json,separate required,no,no,installed licence text,Review referencing and specification data separately
 PySide6-Essentials,ui,PySide6-Essentials>=6.7,6.12.1,LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only,https://pypi.org/pypi/PySide6-Essentials/6.12.1/json,separate optional,no,no,metadata only,Metadata only. Commercial reference present. Review each Qt module and Shiboken before bundling
-NREL-PySAM,finance,"NREL-PySAM>=8,<9",8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,Review SSC and SAM API plus bundled solvers and preset provenance
+NREL-PySAM,finance,"NREL-PySAM>=8,<9",8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,PySAM 8 notice reproduced in THIRD_PARTY_NOTICES.md. Review SSC and solver terms and preset provenance separately
 shapely,geo,shapely>=2,2.2.0,BSD-3-Clause,https://pypi.org/pypi/shapely/2.2.0/json,separate optional,no,no,installed licence text,Separate GEOS LGPL and Windows notices
 geopandas,geo,geopandas,1.2.1,BSD-3-Clause,https://pypi.org/pypi/geopandas/1.2.1/json,separate optional,no,no,sdist text + release metadata,Audit selected IO engine and geospatial stack
 rasterio,geo,rasterio,1.5.2,BSD-3-Clause,https://pypi.org/pypi/rasterio/1.5.2/json,separate optional,no,no,sdist text + release metadata,Review GDAL drivers and codecs per binary
@@ -20,7 +20,7 @@ jupyterlab,course,jupyterlab,4.7.0,BSD-3-Clause,https://pypi.org/pypi/jupyterlab
 pytest,course,pytest,9.2.0,MIT,https://pypi.org/pypi/pytest/9.2.0/json,separate optional,no,no,installed licence text,Review plugins if included in test images
 streamlit,course,streamlit,1.68.0,Apache-2.0,https://pypi.org/pypi/streamlit/1.68.0/json,separate optional,no,no,metadata only,Metadata only. Review frontend assets and fonts
 plotly,course,plotly,7.2.0,MIT,https://pypi.org/pypi/plotly/7.2.0/json,separate optional,no,no,installed licence text,Check embedded JS and external map assets
-NREL-PySAM,storage,NREL-PySAM,8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,Review SSC and SAM API plus bundled solvers and preset provenance
+NREL-PySAM,storage,NREL-PySAM,8.0.0,BSD-3-Clause,https://pypi.org/pypi/NREL-PySAM/8.0.0/json,separate optional,no,no,installed licence text,PySAM 8 notice reproduced in THIRD_PARTY_NOTICES.md. Review SSC and solver terms and preset provenance separately
 folium,gis,folium,1.0.0,MIT,https://pypi.org/pypi/folium/1.0.0/json,separate optional,no,no,sdist text + release metadata,Check generated HTML and Leaflet and tile provider terms
 leafmap,gis,leafmap,0.64.8,MIT,https://pypi.org/pypi/leafmap/0.64.8/json,separate optional,no,no,sdist text + release metadata,Check map tiles and selected backend
 numpy-financial,analysis,numpy-financial,1.1.0,BSD-3-Clause,https://pypi.org/pypi/numpy-financial/1.1.0/json,separate optional,no,no,sdist text + release metadata,Review NumPy separately

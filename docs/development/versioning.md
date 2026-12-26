@@ -106,7 +106,7 @@ No production PyPI workflow exists in this checkout.
 - [ ] Install each artifact in a separate fresh environment outside the checkout.
 - [ ] Compare installed metadata, API and CLI outputs on the same offline fixture.
 - [ ] Document limitations, compatibility changes, migration steps and data gaps.
-- [ ] Obtain code licence approval and verify dataset permissions and attribution.
+- [ ] Verify approved component terms in each archive and review third-party and dataset attribution.
 - [ ] Prepare a matching tag and GitHub Release with reviewed notes and artifact hashes.
 - [ ] Confirm maintainer approval before tagging and issuing the GitHub milestone.
 - [ ] For final stable preparation only, separately approve any TestPyPI rehearsal.

@@ -61,8 +61,15 @@ GitHub hosts development through 0.9.x. Defer TestPyPI until final stable
 preparation with explicit approval. Public PyPI requires separate approval
 for stable 1.0.0 or later.
 
-Before any public release, confirm authorship and code licensing, check the
-PyPI name, verify the wheel and sdist on both CI platforms and review dataset
-rights. BSD-3-Clause is proposed in the roadmap. No license has been granted
-by this scaffold. A TestPyPI rehearsal requires a configured trusted publisher
+## Contribution terms
+
+Follow the [approved scope](LICENSING.md) of 26 December 2026. Submit original
+code, scripts, tests and notebook code under BSD-3-Clause and prose and
+notebook narrative under CC-BY-4.0. Identify original synthetic fixtures for
+explicit CC0-1.0 registration. Research datasets require separate approval.
+Confirm authority to contribute and disclose third-party sources, permissions
+and notices. No copyright assignment or contributor agreement is required.
+
+Before release check the PyPI name, both archives, third-party rights and
+dataset attribution. A TestPyPI rehearsal requires a configured trusted publisher
 and an approved GitHub environment. Never commit API credentials or site exports.

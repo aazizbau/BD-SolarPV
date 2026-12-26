@@ -4,6 +4,9 @@
 
 ### Added
 
+- Record the 26 December 2026 licensing decision, component notices,
+  synthetic dataset register and archive verification.
+
 - Introduce the bd-solarpv distribution, bdsolar API and CLI, and optional Qt client.
 - Add offline interval PV screening, energy balance and example flat rates.
 - Add local footprint matching, pre-aggregated district ranking and a low-level Cashloan adapter.
