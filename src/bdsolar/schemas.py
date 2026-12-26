@@ -19,6 +19,7 @@ class Scenario:
     directory: Path
     # Private origin, deliberately outside dataclass serialization.
     _source = None
+    _snapshot_id = None
 
 
 @dataclass(frozen=True)
@@ -46,8 +47,7 @@ def load_scenario(source: str | Path | Scenario) -> Scenario:
         raw, directory = source.inputs, source.directory
     else:
         path = Path(source)
-        text = path.read_text("utf8")
-        raw = yaml.safe_load(text) if path.suffix in {".yaml", ".yml"} else json.loads(text)
+        raw = _decode_project(path, path.read_bytes())
         directory = path.resolve().parent
     if not isinstance(raw, dict):
         raise ValueError("A scenario must be a JSON object")
@@ -60,6 +60,11 @@ def load_scenario(source: str | Path | Scenario) -> Scenario:
     scenario = Scenario(raw, directory)
     object.__setattr__(scenario, "_source", path.resolve())
     return scenario
+
+
+def _decode_project(path, blob):
+    text = blob.decode("utf8")
+    return yaml.safe_load(text) if path.suffix in {".yaml", ".yml"} else json.loads(text)
 
 
 def migrate_course(source: str | Path, weather: dict, *, loss_fraction: float,

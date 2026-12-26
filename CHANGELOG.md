@@ -4,6 +4,10 @@
 
 ### Added
 
+- Stage and verify cache writes before publication. Use `load_snapshot()`
+  or `bdsolar run ... --snapshot` to check both file hashes and record
+  the verified scenario identity during offline replay.
+
 - Record the 26 December 2026 licensing decision, component notices,
   synthetic dataset register and archive verification.
 

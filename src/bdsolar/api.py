@@ -15,6 +15,7 @@ from .pv import production
 from .quality import ABSOLUTE_WARNING, DEFAULT_MODE, quality_counts, quality_provenance
 from .schemas import Result, Scenario, SiteAssessment, load_scenario
 from .sources import read_weather
+from .cache import _replay
 
 
 def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
@@ -26,7 +27,11 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         source = deepcopy(source)
     project = load_scenario(source)
     data = project.inputs
-    weather, digest = read_weather(project.directory, data["weather"])
+    if project._snapshot_id:
+        project, weather, digest = _replay(project)
+        data = project.inputs
+    else:
+        weather, digest = read_weather(project.directory, data["weather"])
     mode = data["weather"].get("irradiance_qc_mode", DEFAULT_MODE)
     # Attach the scenario policy to the input frame, separate from measured columns.
     weather.attrs["irradiance_qc_mode"] = mode
@@ -68,6 +73,8 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         "uncertainty": "Uncalibrated screening result",
         "tariff_revision": None, "warnings": warnings.copy(),
     }
+    if project._snapshot_id:
+        provenance["snapshot_sha256"] = project._snapshot_id
     result = Result(summary, frame, provenance)
     weather_path = (project.directory / data["weather"]["file"]).resolve()
     result._sources = (weather_path,) if project._source is None else (project._source, weather_path)

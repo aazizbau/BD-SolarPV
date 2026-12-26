@@ -178,6 +178,10 @@ def _validate_weather_intervals(frame: pd.DataFrame) -> None:
 
 def read_weather(directory: Path, spec: dict) -> tuple[pd.DataFrame, str]:
     data = (directory / spec["file"]).read_bytes()
+    return _parse_weather(data, spec)
+
+
+def _parse_weather(data: bytes, spec: dict) -> tuple[pd.DataFrame, str]:
     digest = hashlib.sha256(data).hexdigest()
     if spec.get("sha256", digest) != digest:
         raise ValueError("Weather SHA-256 mismatch")

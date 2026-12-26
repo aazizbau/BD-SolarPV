@@ -189,6 +189,10 @@ def probe(profile, version, archive, digest, constraints=None):
     require([ep.value for ep in entries] == ["bdsolar.cli:main"], "wrong CLI entry point")
 
     result = bdsolar.simulate("dhaka.json", offline=True)
+    cached = bdsolar.cache_scenario("dhaka.json", "snapshot")
+    replay = bdsolar.simulate(bdsolar.load_snapshot(cached), offline=True)
+    require(replay.summary == result.summary and replay.provenance["snapshot_sha256"] == cached.stem,
+            "Installed snapshot replay differs from original")
     result.export("api")
     verify_export("api")
     Path("api.json").write_text(json.dumps(result.summary, allow_nan=False), encoding="utf8")
@@ -249,6 +253,9 @@ def verify(profile, archive, version, work, constraints=None):
     require(run(cli, "--version", capture=True).strip() == version, "CLI version mismatch")
     cli_summary = json.loads(run(cli, "run", "dhaka.json", "--offline", "--out", "cli", capture=True))
     api_summary = json.loads((work / "api.json").read_text("utf8"))
+    cached = next((work / "snapshot").glob("*.json"))
+    replay = json.loads(run(cli, "run", cached, "--snapshot", "--offline", capture=True))
+    require(replay == api_summary, "Installed CLI snapshot differs from API")
     api_rows = check_exports(work / "api", api_summary)
     cli_rows = check_exports(work / "cli", cli_summary)
     marker = "export-manifest.json"

@@ -89,8 +89,12 @@ python examples/client.py
 ```
 
 The cache command prints the path to a portable JSON scenario. Keep it with
-its adjacent CSV. Running this snapshot verifies the weather checksum and
-requires no original source file. Treat the cache as private.
+its adjacent CSV. Use `bdsolar run <printed-path> --snapshot --offline`
+or `simulate(load_snapshot(path))` after importing both functions from
+`bdsolar`. This checks both filename hashes without the original files.
+Plain runs treat the JSON as editable. Treat the cache as private.
+See [snapshot integrity and recovery](docs/validation/cache_integrity.md)
+for storage requirements and the editable-copy workflow.
 
 Analysis commands write JSON to stdout by default. Input errors use exit code
 2 and missing optional dependencies use 3. Diagnostics go to stderr.

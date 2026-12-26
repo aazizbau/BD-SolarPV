@@ -8,6 +8,7 @@ import sys
 import yaml
 
 from . import __version__, assess_site, cache_scenario, rank_districts, simulate, sweep
+from .cache import load_snapshot
 from .geo import FootprintDependencyError
 
 
@@ -24,6 +25,7 @@ def parser():
     run.add_argument("project")
     run.add_argument("--out")
     run.add_argument("--offline", action="store_true", default=True)
+    run.add_argument("--snapshot", action="store_true", help="Verify cached scenario and CSV hashes")
     cache = commands.add_parser("cache", help="Snapshot a project and its weather")
     cache.add_argument("project")
     cache.add_argument("--out", required=True)
@@ -54,7 +56,8 @@ def main(argv=None):
             from .ui import launch
             return launch()
         if args.command == "run":
-            result = simulate(args.project, offline=args.offline)
+            project = load_snapshot(args.project) if args.snapshot else args.project
+            result = simulate(project, offline=args.offline)
             if args.out:
                 result.export(args.out)
             payload = result.summary
