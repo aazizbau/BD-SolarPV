@@ -3,6 +3,17 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## ARCH-003 — Result exports addressed, cache recovery open
+
+Step 1.7C.1 reproduced mixed results after a failed second export and
+overwritten scenario and weather inputs at `6b748f6`. Both regressions
+now pass. Result exports reject known source collisions, validate staged
+files, publish a hash manifest last and restore previous files on handled
+replacement failures. Failed recovery retains backups for manual repair.
+See [safe exports](../validation/safe_exports.md) for verification and
+crash and concurrency limits. Cache writes and recovery remain open for
+Step 1.7C.2.
+
 ## GIS-002 — Closed for local WGS84 footprint queries
 
 At `04043a2`, the initial 21 cases produced 18 failures and three passes.

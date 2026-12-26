@@ -23,7 +23,7 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     # Files already parse into fresh inputs. For editable scenarios, validate
     # and run the same private snapshot that will be recorded in provenance.
     if isinstance(source, Scenario):
-        source = replace(source, inputs=deepcopy(source.inputs))
+        source = deepcopy(source)
     project = load_scenario(source)
     data = project.inputs
     weather, digest = read_weather(project.directory, data["weather"])
@@ -68,7 +68,10 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
         "uncertainty": "Uncalibrated screening result",
         "tariff_revision": None, "warnings": warnings.copy(),
     }
-    return Result(summary, frame, provenance)
+    result = Result(summary, frame, provenance)
+    weather_path = (project.directory / data["weather"]["file"]).resolve()
+    result._sources = (weather_path,) if project._source is None else (project._source, weather_path)
+    return result
 
 
 def sweep(source: str | Path | Scenario, tilts: list[float]) -> list[dict]:

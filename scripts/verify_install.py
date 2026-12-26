@@ -180,6 +180,7 @@ def probe(profile, version, archive, digest, constraints=None):
                 f"unexpected {name} location {location}")
         print(name, location)
     import bdsolar
+    from bdsolar.exports import verify_export
 
     require(bdsolar.__version__ == version, "bdsolar version mismatch")
     schema = dist.locate_file("bdsolar/scenario.schema.json")
@@ -189,6 +190,7 @@ def probe(profile, version, archive, digest, constraints=None):
 
     result = bdsolar.simulate("dhaka.json", offline=True)
     result.export("api")
+    verify_export("api")
     Path("api.json").write_text(json.dumps(result.summary, allow_nan=False), encoding="utf8")
     # Exercise core first. Transitive imports are allowed in every profile.
     for extra, modules in OPTIONAL.items():
@@ -249,6 +251,9 @@ def verify(profile, archive, version, work, constraints=None):
     api_summary = json.loads((work / "api.json").read_text("utf8"))
     api_rows = check_exports(work / "api", api_summary)
     cli_rows = check_exports(work / "cli", cli_summary)
+    marker = "export-manifest.json"
+    require((work / "api" / marker).read_bytes() == (work / "cli" / marker).read_bytes(),
+            "CLI and API export manifests differ")
     for key in EXPECTED:
         compare(f"CLI vs API {key}", cli_summary[key], api_summary[key])
     for i, (a, b) in enumerate(zip(api_rows, cli_rows, strict=True), 1):

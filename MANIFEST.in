@@ -7,4 +7,5 @@ include examples/districts.csv examples/manifest.json examples/client.py
 include docs/course.md
 include docs/validation/district_ranking.md
 include docs/validation/building_footprints.md
+include docs/validation/safe_exports.md
 recursive-include tests *.py

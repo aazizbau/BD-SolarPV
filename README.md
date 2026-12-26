@@ -50,9 +50,12 @@ print(scores)
 
 The synthetic example covers **two hours**. A 5 kWp array produces about
 6.35 kWh of AC energy. Its illustrative bill difference is about 40.04 BDT.
-There is no annual extrapolation. Export writes `summary.json`, `intervals.csv`
-and `provenance.json` into the target folder, replacing files of those names.
-Exports can contain private inputs. Keep them outside public repositories.
+There is no annual extrapolation. Export stages `summary.json`, `intervals.csv`
+and `provenance.json`, then publishes `export-manifest.json` last. Use
+`bdsolar.exports.verify_export` to detect incomplete or inconsistent output.
+Use one writer per folder. Replacement of the set is not atomic. Keep
+private inputs and recovery files out of public repositories. See
+[verification and recovery](docs/validation/safe_exports.md).
 
 ### Reuse an editable scenario
 
@@ -74,8 +77,8 @@ assert large.provenance["inputs"]["system"]["capacity_kwp"] == 10
 Provenance records the inputs used, weather file SHA-256, assumptions,
 quality settings and a separate copy of the warnings. Keep the original
 weather file or cache the scenario for replay. Returned results remain
-editable. Direct changes to a result will appear in subsequent exports
-of that result. Snapshot isolation provides no tamper protection.
+editable. Later exports include edits that pass consistency checks.
+Snapshot isolation provides no tamper protection.
 
 ```sh
 bdsolar site --lat 23.8103 --lon 90.4125 --data examples/dhaka.json

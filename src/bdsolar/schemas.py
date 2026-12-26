@@ -8,6 +8,8 @@ import pandas as pd
 import yaml
 from jsonschema import Draft202012Validator
 
+from .exports import export_result
+
 SCHEMA = json.loads(Path(__file__).with_name("scenario.schema.json").read_text("utf8"))
 
 
@@ -15,6 +17,8 @@ SCHEMA = json.loads(Path(__file__).with_name("scenario.schema.json").read_text("
 class Scenario:
     inputs: dict
     directory: Path
+    # Private origin, deliberately outside dataclass serialization.
+    _source = None
 
 
 @dataclass(frozen=True)
@@ -30,18 +34,11 @@ class Result:
     summary: dict
     intervals: pd.DataFrame
     provenance: dict
+    _sources = ()
 
     def export(self, directory: str | Path) -> None:
-        # Validate both JSON documents before touching any existing export.
-        documents = {
-            name: json.dumps(value, indent=2, allow_nan=False) + "\n"
-            for name, value in (("summary", self.summary), ("provenance", self.provenance))
-        }
-        path = Path(directory)
-        path.mkdir(parents=True, exist_ok=True)
-        self.intervals.to_csv(path / "intervals.csv", index=False)
-        for name, text in documents.items():
-            (path / f"{name}.json").write_text(text, encoding="utf8")
+        """Publish the three result files and their completion manifest."""
+        export_result(self, directory, self._sources)
 
 
 def load_scenario(source: str | Path | Scenario) -> Scenario:
@@ -58,7 +55,11 @@ def load_scenario(source: str | Path | Scenario) -> Scenario:
     error = next(Draft202012Validator(SCHEMA).iter_errors(raw), None)
     if error:
         raise ValueError(f"{error.json_path}: {error.message}")
-    return Scenario(raw, directory)
+    if isinstance(source, Scenario):
+        return source
+    scenario = Scenario(raw, directory)
+    object.__setattr__(scenario, "_source", path.resolve())
+    return scenario
 
 
 def migrate_course(source: str | Path, weather: dict, *, loss_fraction: float,

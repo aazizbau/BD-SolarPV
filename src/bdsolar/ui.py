@@ -81,7 +81,7 @@ def create_window():
             if directory:
                 try:
                     self.result.export(directory)
-                except OSError as exc:
+                except (OSError, ValueError) as exc:
                     QMessageBox.warning(self, "Export failed", str(exc))
 
         def closeEvent(self, event):

@@ -20,6 +20,10 @@ There is no 0.2 input format in this checkout. Only the supplied course YAML has
 
 ### Fixed
 
+- Stage and verify result exports, protect known scenario and weather
+  inputs, restore previous files after handled replacement failures and
+  add a completion manifest (ARCH-003, result export only).
+
 - Validate WGS84 building identifiers, coordinates, rings and topology
   before returning candidates. Report footprint input and dependency
   errors separately in the site CLI (GIS-002 and part of ARCH-002).
