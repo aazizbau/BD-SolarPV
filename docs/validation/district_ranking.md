@@ -10,6 +10,26 @@ denominator, period and physical assumptions for all districts.
 Supply a UTF-8 CSV or pandas DataFrame with one row per district. The API
 copies the selected columns. It does not edit the caller's frame.
 
+### CSV integrity after Step 1.7A
+
+Step 1.7A.1 checks the original header and logical records before creating
+a DataFrame. A UTF-8 BOM is optional. Every column, including extra metadata,
+needs a nonblank text name without outer whitespace. Names must be unique
+after Unicode case folding and NFC normalization. Use the exact lower-case
+required names. These rules also apply to supplied DataFrame labels.
+NUL characters are prohibited, including in ignored text metadata.
+
+Use commas, quote fields containing commas or newlines and double embedded
+quotes inside quoted fields. Malformed quotes and short or long records
+are errors. A multiline field belongs to one logical record. No extra
+field becomes an index. For a five-column header ending in reference_yield,
+`A,2025,synthetic,0.98,` has an explicitly missing metric and stays visible.
+`A,2025,synthetic,0.98` has only four fields and fails validation.
+Pass the original CSV path when possible. A DataFrame cannot reveal
+duplicate names already renamed or missing fields already filled by a parser.
+
+### Field rules
+
 * `district` accepts nonempty text or integer codes. Outer whitespace,
   NUL, missing values and Boolean tokens are invalid. Duplicate checks
   apply Unicode case folding and NFC normalization. Displayed names retain
@@ -39,6 +59,25 @@ copies the selected columns. It does not edit the caller's frame.
   NaN denote missing coverage or metric. Text such as NA or NaN is not a
   numeric missing marker. Use empty CSV fields. Invalid data raises
   ValueError. CLI data errors return exit code 2 and invalid_input JSON on stderr.
+
+### Coverage precision
+
+Step 1.7A.1 compares CSV tokens, numeric strings and Python Decimal values
+at their supplied decimal precision. Native Python and NumPy floats use
+the decimal spelling returned by `str(value)`. The default float 0.9
+therefore matches decimal 0.9. No tolerance is applied. Earlier rounding
+in a caller's float or DataFrame cannot be undone. Use decimal strings
+or Decimal for distinctions closer than floating-point precision.
+
+| Coverage | Threshold | Eligible with an observed metric |
+| --- | --- | --- |
+| 0.89999999999999999 | 0.9 | No |
+| 0.9 | 0.90000000000000001 | No |
+| 0.9 | 0.9 | Yes |
+
+The returned coverage column remains floating point for compatibility.
+Displayed values may coincide across a boundary. Use the original inputs
+for reproducible reranking and the rank column for eligibility.
 
 ## Scoring and interpretation
 

@@ -20,6 +20,10 @@ There is no 0.2 input format in this checkout. Only the supplied course YAML has
 
 ### Fixed
 
+- Follow up Step 1.7A by rejecting ambiguous district headers, malformed
+  CSV records and NULs, and comparing decimal coverage before rounding
+  (Step 1.7A.1).
+
 - Validate district identity, calendar year or TMY, scenario, coverage
   and physical metrics before scoring CSV or DataFrame inputs (GIS-001).
 

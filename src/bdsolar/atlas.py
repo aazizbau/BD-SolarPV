@@ -1,5 +1,6 @@
 """Rank comparable pre-aggregated districts, retaining unscored rows."""
 
+import csv
 from decimal import Decimal, InvalidOperation
 from numbers import Integral, Real
 from pathlib import Path
@@ -7,6 +8,44 @@ from unicodedata import normalize
 
 import numpy as np
 import pandas as pd
+
+from .sources import _csv_lines
+
+
+def _validate_columns(columns):
+    seen = set()
+    for position, name in enumerate(columns, 1):
+        if (not isinstance(name, str) or not name.strip() or name != name.strip()
+                or "\x00" in name):
+            raise ValueError(f"Invalid district column name at position {position}")
+        key = normalize("NFC", name.casefold())
+        if key in seen:
+            raise ValueError(f"Duplicate district column {name!r} at position {position}")
+        seen.add(key)
+
+
+def _read_district_csv(path):
+    """Parse once so pandas cannot rename headers or infer an implicit index."""
+    header = None
+    rows = []
+    try:
+        with Path(path).open(encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
+            reader = csv.reader(_csv_lines(stream), strict=True)
+            header = next(reader, None)
+            if not header:
+                raise ValueError("Missing district CSV header")
+            _validate_columns(header)
+            for record, row in enumerate(reader, 1):
+                if len(row) != len(header):
+                    raise ValueError(
+                        f"District CSV data record {record} contains {len(row)} fields. "
+                        f"Expected {len(header)} fields."
+                    )
+                rows.append(row)
+    except csv.Error as exc:
+        location = "header" if header is None else f"data record {len(rows) + 1}"
+        raise ValueError(f"Malformed district CSV {location}: {exc}") from exc
+    return pd.DataFrame(rows, columns=header)
 
 
 def _identifier(value, column):
@@ -38,7 +77,7 @@ def _number(value, column, *, fraction=False, allow_missing=True):
     ) or (isinstance(value, str) and value == ""):
         if not allow_missing:
             raise ValueError(f"Missing {column}")
-        return np.nan
+        return None if fraction else np.nan
 
     if isinstance(value, str):
         # Check bounds before rounding a decimal token to binary floating point.
@@ -55,13 +94,20 @@ def _number(value, column, *, fraction=False, allow_missing=True):
         raise ValueError(message)
     if value < 0 or (fraction and value > 1):
         raise ValueError(message)
+    if fraction:
+        # Compare floats by their printed decimal value, never by a tolerance.
+        if isinstance(value, (float, np.floating)):
+            return Decimal(str(value))
+        if isinstance(value, Integral):
+            return Decimal(int(value))
+        return value
     try:
         number = float(value)
     except OverflowError as exc:
         raise ValueError(message) from exc
     if not np.isfinite(number) or (number == 0 and value != 0):
         raise ValueError(message)
-    if not fraction and value == int(value):
+    if value == int(value):
         return int(value)
     return number
 
@@ -73,10 +119,14 @@ def rank_districts(data: str | Path | pd.DataFrame, metric: str = "reference_yie
     if metric not in {"reference_yield", "rooftop_yield", "capacity_mwp", "energy_gwh"}:
         raise ValueError("Unknown district metric")
     min_coverage = _number(min_coverage, "min_coverage", fraction=True, allow_missing=False)
-    # Keep codes and period tokens intact until the same checks run for both inputs.
-    table = data if isinstance(data, pd.DataFrame) else pd.read_csv(
-        data, dtype=str, keep_default_na=False, engine="python"
-    )
+    if isinstance(data, pd.DataFrame):
+        _validate_columns(data.columns)
+        for name, column in data.items():
+            if any(isinstance(v, str) and "\x00" in v for v in column):
+                raise ValueError(f"NUL character in district column {name!r}")
+        table = data
+    else:
+        table = _read_district_csv(data)
     keys = ["district", "year", "scenario", "coverage", metric]
     if not set(keys).issubset(table) or table.empty:
         raise ValueError("Expected district, year, scenario, coverage and metric")
@@ -90,8 +140,10 @@ def rank_districts(data: str | Path | pd.DataFrame, metric: str = "reference_yie
     if table.year.nunique() != 1 or table.scenario.nunique() != 1:
         raise ValueError("Use the same year and scenario for every district")
     table[metric] = [_number(v, metric) for v in table[metric]]
-    table["coverage"] = [_number(v, "coverage", fraction=True) for v in table.coverage]
-    values = table[metric].where(table.coverage.ge(min_coverage) & table.coverage.gt(0))
+    coverage = [_number(v, "coverage", fraction=True) for v in table.coverage.array]
+    eligible = [v is not None and v > 0 and v >= min_coverage for v in coverage]
+    table["coverage"] = [float(v) if v is not None else np.nan for v in coverage]
+    values = table[metric].where(eligible)
     count = int(values.count())
     table["ranked_count"] = count
     table["rank"] = values.rank(ascending=False, method="average")

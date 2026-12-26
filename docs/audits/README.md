@@ -18,6 +18,23 @@ Invalid CLI data produced invalid_input JSON and exit code 2. The synthetic
 example retained scores 100 and 0 for A and B, with C unranked. Registry
 membership, spatial completeness and source comparability remain unverified.
 
+### Step 1.7A.1 — Additional CSV and threshold findings
+
+Independent verification after Step 1.7A exposed ambiguous headers, short
+records, implicit index inference and coverage comparisons rounded to floats.
+The final district suite against `0e3a7f2` reproduced 24 failures with 107
+passes. Some malformed forms were already rejected. The follow-up validates
+headers and logical row widths before constructing a table, checks supplied
+DataFrame labels and shares the weather reader's quoting and NUL safeguards.
+Exact decimal eligibility precedes conversion to the public float column.
+The [ranking contract](../validation/district_ranking.md) records the float
+policy and examples on either side of the inclusive threshold.
+
+All 131 district tests (99 existing and 32 additional) and all 756 project
+tests passed locally on Windows CPython 3.12. GIS-001 remains closed for
+these supplied aggregates. Previously rounded inputs and structural errors
+already concealed by an external CSV parser cannot be reconstructed.
+
 ## PKG-001 — Closed for the current wheel and source distribution
 
 Following the [Step 1.6A review](02_licensing_and_redistribution.md),

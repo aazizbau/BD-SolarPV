@@ -21,7 +21,7 @@ _REQUIRED_COLUMNS = ("start", "end", "ghi", "dni", "dhi", "temp_air", "wind_spee
 _WEATHER_COLUMNS = (*_REQUIRED_COLUMNS, "load_kwh")
 
 
-def _weather_csv_lines(stream: TextIOWrapper) -> Iterator[str]:
+def _csv_lines(stream: TextIOWrapper) -> Iterator[str]:
     """Keep decoding and bare-quote errors attached to the active CSV record."""
     quoted = False
     for line in stream:
@@ -78,7 +78,7 @@ def _validate_weather_csv_structure(data: bytes) -> None:
         with TextIOWrapper(
             BytesIO(data), encoding="utf-8-sig", errors="surrogateescape", newline=""
         ) as stream:
-            reader = csv.reader(_weather_csv_lines(stream), strict=True)
+            reader = csv.reader(_csv_lines(stream), strict=True)
             header = next(reader, None)
             if header is None:
                 raise ValueError("Weather CSV is empty")
