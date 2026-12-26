@@ -96,6 +96,12 @@ private inputs and recovery files out of public repositories. See
 
 ### Reuse an editable scenario
 
+Use unique keys at every level in JSON, YAML and YML. Duplicate names
+stop loading and caching even when the values agree. YAML accepts scalar
+aliases and rejects merge keys and collection aliases. See
+[scenario input integrity](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/validation/scenario_input_integrity.md)
+for examples and guidance on checking previously cached inputs.
+
 Each simulation validates its own snapshot of the scenario inputs. You can
 change a setting for the next run without changing an earlier result.
 

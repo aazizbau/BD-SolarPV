@@ -3,6 +3,28 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## E-01 — Closed for file-based scenario parsing
+
+Step 1.7E.1 reproduced [E-01](03_v0.3.0_readiness_audit.md) at
+`f2046a0e3b6a232fb2deaee26b30110296087af2`. JSON, YAML and YML all
+accepted 5 followed by 10 kWp and replayed 12.699989825835488 kWh.
+Reversing the declarations gave 6.349994912917744 kWh. Identical
+repetitions of all twelve tested keys were also accepted.
+
+All 45 initial rejection tests failed before implementation. The final
+[100-case suite](../../tests/test_scenario_duplicate_keys.py) produced
+95 failures and five passes on a disposable copy of the original commit.
+All 100 passed after correction. The Windows CPython 3.12 suite passed
+1,050 tests with four existing symlink privilege skips. CLI run and cache
+returned invalid_input (2) with empty stdout and no publication for each
+ambiguous file format. Desktop error handling passed offscreen. Valid
+Dhaka generation remained 6.349994912917744 kWh.
+
+The [input policy](../validation/scenario_input_integrity.md) covers
+strict decoding, scalar aliases and the limits of previously normalized
+data. Existing snapshots cannot reveal declarations discarded before
+creation. This closes E-01 only. E-02 and E-03 remain unchanged.
+
 ## DOC-001 and DOC-002 — Closed for local documentation and portability
 
 Step 1.7D reproduced 17 broken links to 13 missing source archive targets

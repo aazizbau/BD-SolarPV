@@ -62,15 +62,86 @@ def load_scenario(source: str | Path | Scenario) -> Scenario:
     return scenario
 
 
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate scenario key {key!r}")
+        result[key] = value
+    return result
+
+
+def _location(mark):
+    return f"line {mark.line + 1}, column {mark.column + 1}"
+
+
+class _ScenarioLoader(yaml.SafeLoader):
+    """Local YAML policy for JSON-shaped inputs. Never flatten merge keys."""
+
+    _tags = {
+        "scalar": {"str", "int", "float", "bool", "null"},
+        "sequence": {"seq"},
+        "mapping": {"map"},
+    }
+
+    def compose_node(self, parent, index):
+        alias = self.check_event(yaml.events.AliasEvent)
+        node = super().compose_node(parent, index)
+        if alias and not isinstance(node, yaml.ScalarNode):
+            raise ValueError("YAML aliases may reference scalars only")
+        return node
+
+    def construct_object(self, node, deep=False):
+        prefix = "tag:yaml.org,2002:"
+        if not node.tag.startswith(prefix) or node.tag[len(prefix):] not in self._tags[node.id]:
+            raise ValueError(f"Unsupported YAML tag at {_location(node.start_mark)}")
+        if not isinstance(node, yaml.ScalarNode):
+            return super().construct_object(node, deep=deep)
+        try:
+            return super().construct_object(node, deep=deep)
+        except (ValueError, KeyError, OverflowError, IndexError):
+            raise ValueError(f"Invalid YAML scalar at {_location(node.start_mark)}") from None
+
+    def construct_mapping(self, node, deep=False):
+        result = {}
+        for key, value in node.value:
+            where = _location(key.start_mark)
+            if key.tag == "tag:yaml.org,2002:merge" or key.value == "<<":
+                raise ValueError(f"YAML merge keys are unsupported at {where}")
+            if not isinstance(key, yaml.ScalarNode) or key.tag != self.DEFAULT_SCALAR_TAG:
+                raise ValueError(f"Expected a YAML string key at {where}")
+            if key.value in result:
+                raise ValueError(f"Duplicate YAML key {key.value!r} at {where}")
+            result[key.value] = self.construct_object(value, deep=deep)
+        return result
+
+
+def _decode_yaml(text):
+    try:
+        return yaml.load(text, Loader=_ScenarioLoader)
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at {_location(mark)}" if mark else ""
+        # PyYAML's default diagnostics can include the entire input line.
+        raise ValueError(f"Invalid scenario YAML{where}") from None
+    except RecursionError:
+        raise ValueError("Scenario YAML nesting too deep") from None
+
+
 def _decode_project(path, blob):
     text = blob.decode("utf8")
-    return yaml.safe_load(text) if path.suffix in {".yaml", ".yml"} else json.loads(text)
+    if path.suffix.lower() in {".yaml", ".yml"}:
+        return _decode_yaml(text)
+    try:
+        return json.loads(text, object_pairs_hook=_unique_pairs)
+    except RecursionError as exc:
+        raise ValueError("Scenario JSON nesting too deep") from exc
 
 
 def migrate_course(source: str | Path, weather: dict, *, loss_fraction: float,
                    dc_ac_ratio: float) -> dict:
     """Convert the course YAML using explicit losses instead of its fixed PR."""
-    raw = yaml.safe_load(Path(source).read_text("utf8"))
+    raw = _decode_yaml(Path(source).read_text("utf8"))
     site, array = raw["site"], raw["array"]
     if site["tz"] != "Asia/Dhaka":
         raise ValueError("Expected the Bangladesh course configuration")

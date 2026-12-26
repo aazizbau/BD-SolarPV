@@ -2,6 +2,12 @@
 
 ## 0.3.0.dev0 (unreleased)
 
+### Fixed
+
+- Reject duplicate scenario keys before simulation and cache creation.
+  YAML now requires string mapping keys and rejects merges and collection
+  aliases. Review any earlier ambiguous originals before reusing snapshots.
+
 ### Added
 
 - Check documentation links in extracted packages and standalone metadata.

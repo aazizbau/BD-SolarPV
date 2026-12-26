@@ -26,15 +26,6 @@ def _regular(path):
     return path.read_bytes()
 
 
-def _unique(pairs):
-    obj = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError(f"Duplicate snapshot key: {key}")
-        obj[key] = value
-    return obj
-
-
 def _read_snapshot(path):
     if not re.fullmatch(r"[0-9a-f]{64}\.json", path.name):
         raise ValueError("Expected a lowercase SHA-256 snapshot filename ending in .json")
@@ -43,7 +34,7 @@ def _read_snapshot(path):
     if _digest(blob) != path.stem:
         raise ValueError("Snapshot JSON SHA-256 mismatch")
     try:
-        data = json.loads(blob.decode("utf8"), object_pairs_hook=_unique)
+        data = _decode_project(path, blob)
         project = load_scenario(Scenario(data, path.parent))
     except RecursionError as exc:
         raise ValueError("Snapshot JSON nesting too deep") from exc
