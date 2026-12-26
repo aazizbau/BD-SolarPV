@@ -102,6 +102,12 @@ Analysis commands write JSON to stdout by default. Input errors use exit code
 | `python -m pip install ".[all]"` | Desktop, GIS, finance and weather dependencies |
 | `python -m pip install -e ".[course,dev]"` | Course notebooks, Streamlit, tests and build tools |
 
+Supply a local WGS84 GeoJSON FeatureCollection with unique building IDs and
+closed Polygon or MultiPolygon rings in longitude, latitude order.
+See [building footprint validation](docs/validation/building_footprints.md)
+for boundary, courtyard and error examples. A footprint alone cannot
+establish usable roof area or installation suitability.
+
 The sample point lies on two synthetic roof boundaries. Both IDs are returned.
 A missing inventory, a point outside every polygon and an ambiguous match
 have distinct warnings. No building is selected automatically. Without local

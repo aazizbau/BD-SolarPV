@@ -6,4 +6,5 @@ include examples/dhaka.json examples/demo.csv examples/roofs.geojson
 include examples/districts.csv examples/manifest.json examples/client.py
 include docs/course.md
 include docs/validation/district_ranking.md
+include docs/validation/building_footprints.md
 recursive-include tests *.py

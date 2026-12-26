@@ -20,6 +20,10 @@ There is no 0.2 input format in this checkout. Only the supplied course YAML has
 
 ### Fixed
 
+- Validate WGS84 building identifiers, coordinates, rings and topology
+  before returning candidates. Report footprint input and dependency
+  errors separately in the site CLI (GIS-002 and part of ARCH-002).
+
 - Follow up Step 1.7A by rejecting ambiguous district headers, malformed
   CSV records and NULs, and comparing decimal coverage before rounding
   (Step 1.7A.1).

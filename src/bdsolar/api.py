@@ -10,7 +10,7 @@ import pvlib
 
 from . import __version__
 from .billing import _finite, _total, balance
-from .geo import candidates
+from .geo import _query, candidates
 from .pv import production
 from .quality import ABSOLUTE_WARNING, DEFAULT_MODE, quality_counts, quality_provenance
 from .schemas import Result, Scenario, SiteAssessment, load_scenario
@@ -83,8 +83,7 @@ def sweep(source: str | Path | Scenario, tilts: list[float]) -> list[dict]:
 
 def assess_site(lat: float, lon: float, data: str | Path | None = None,
                 *, footprints: str | Path | None = None) -> SiteAssessment:
-    if not -90 <= lat <= 90 or not -180 <= lon <= 180:
-        raise ValueError("Invalid latitude or longitude")
+    lat, lon = _query(lat, lon)
     roofs = candidates(lat, lon, footprints) if footprints is not None else []
     warnings = []
     if footprints is None:

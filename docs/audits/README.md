@@ -3,6 +3,42 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## GIS-002 — Closed for local WGS84 footprint queries
+
+At `04043a2`, the initial 21 cases produced 18 failures and three passes.
+The reader accepted null, blank, padded, Boolean and other unstable IDs,
+projected or out-of-range positions and implicit ring closure. Missing IDs
+and missing or null feature arrays leaked KeyError or TypeError. Broken
+JSON, an empty root object and Point geometry already raised ValueError.
+
+Step 1.7B validates [building footprints](../validation/building_footprints.md)
+before selection. The [tests](../../tests/test_building_footprints.py)
+cover every ring and component, holes and their boundaries, overlapping
+features, shared edges, Unicode IDs, coordinates in known order and empty
+collections. The synthetic queries returned A, A and B together, B, and
+no match. Ambiguity still requires a caller decision. A plausible numeric
+range cannot verify the actual CRS or coordinate order.
+
+On Windows CPython 3.12, all 880 tests passed locally. A separate
+compatibility run covered 124 footprint and 131 district cases. With
+the geo extra all 255 passed. Core passed 235 and skipped only the
+20 Shapely-dependent tests. The two-hour Dhaka example remained at
+6.349994912917744 kWh AC.
+
+## ARCH-002 — Footprint errors resolved, broader review open
+
+On the same baseline an unknown geometry type leaked GeometryTypeError
+and a subprocess traceback with exit 1. The site CLI now reports malformed
+footprints as invalid_input (2) and an unavailable geometry engine as
+dependency (3). Subprocess tests verify empty stdout and JSON stderr for
+both categories. A separate test checks that an unrelated runtime failure
+propagates instead of being classified as a missing dependency.
+
+This addresses the footprint path only. Other commands and future provider
+adapters still need explicit error-boundary review. The shared CLI handler
+still groups several built-in exceptions as invalid input, and the UI
+uses a chained import failure. No package-wide error taxonomy is claimed.
+
 ## GIS-001 — Closed for supplied district aggregates
 
 At baseline `482b73a`, four regression cases failed because ranking accepted

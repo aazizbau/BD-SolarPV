@@ -8,6 +8,7 @@ import sys
 import yaml
 
 from . import __version__, assess_site, cache_scenario, rank_districts, simulate, sweep
+from .geo import FootprintDependencyError
 
 
 class Parser(argparse.ArgumentParser):
@@ -30,8 +31,8 @@ def parser():
     compare.add_argument("project")
     compare.add_argument("--tilts", type=float, nargs="+", required=True)
     site = commands.add_parser("site", help="Check a coordinate against local inputs")
-    site.add_argument("--lat", type=float, required=True)
-    site.add_argument("--lon", type=float, required=True)
+    site.add_argument("--lat", required=True)
+    site.add_argument("--lon", required=True)
     site.add_argument("--data", help="Local scenario file")
     site.add_argument("--footprints", help="WGS84 GeoJSON file")
     site.add_argument("--format", choices=["json"], default="json")
@@ -60,7 +61,9 @@ def main(argv=None):
         elif args.command == "cache":
             payload = {"project": str(cache_scenario(args.project, args.out))}
         elif args.command == "site":
-            payload = asdict(assess_site(args.lat, args.lon, args.data, footprints=args.footprints))
+            # Convert here so invalid coordinate tokens use the data error contract.
+            payload = asdict(assess_site(float(args.lat), float(args.lon), args.data,
+                                         footprints=args.footprints))
         elif args.command == "sweep":
             payload = sweep(args.project, args.tilts)
         else:
@@ -70,7 +73,11 @@ def main(argv=None):
             return 0
         print(json.dumps(payload, allow_nan=False))
         return 0
-    except (ImportError, RuntimeError) as exc:
+    except FootprintDependencyError as exc:
+        code, category, detail = 3, "dependency", str(exc)
+    except RuntimeError as exc:
+        if args.command != "ui" or not isinstance(exc.__cause__, ImportError):
+            raise
         code, category, detail = 3, "dependency", str(exc)
     except (OSError, ValueError, KeyError, TypeError, IndexError, yaml.YAMLError) as exc:
         code, category, detail = 2, "invalid_input", str(exc)
