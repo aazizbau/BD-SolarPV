@@ -3,7 +3,7 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
-## PKG-001 — Open, release blocker
+## PKG-001 — Closed for the current wheel and source distribution
 
 Following the [Step 1.6A review](02_licensing_and_redistribution.md),
 MD ABDUL AZIZ BHUIYAN confirmed personal project status and approved
@@ -17,21 +17,22 @@ that sdist carried six matching License-File entries and byte-identical
 notices. The mixed payloads intentionally have no static License-Expression.
 The official CFF 1.2.0 schema accepted the software citation.
 
-The Windows NREL-PySAM 8.0.0 installation contains
-`PySAM/defaults/cashloan_pvwattsresidential.df` with SHA-256
-`f95717ba4ac603e2f92965ac9e0762182f8b2b8550f490fb3168ae3b92525971`.
-This identifies the local comparison preset. Its file is absent from the
-BD-SolarPV archives. Review the [fixture comparison](../validation/financial_regression.md)
-against the corresponding SAM release before relying on the
-[upstream development licence](https://github.com/NatLabRockies/SAM/blob/develop/LICENSE).
+Step 1.6C [traced the residential fixture](../licensing/pysam_fixture_provenance.md)
+to the pinned SAM 2026.7.3 and PySAM 8.0.0 releases. All 148 raw PySAM
+inputs matched the generated Cashloan defaults. All 147 configured fields
+matched the fixture. No exception specific to those inputs was identified.
+Both complete BSD notices are retained in [third-party notices](../../THIRD_PARTY_NOTICES.md).
 
-The original missing-licence defect is corrected. Keep PKG-001 open for
-the source archive's residential fixture. The [PySAM notice](../../THIRD_PARTY_NOTICES.md)
-is included, but the provenance and any additional redistribution terms
-for the underlying SAM defaults still need confirmation. Record evidence
-or replace affected inputs with independently sourced values before closure.
-Review other external contributions and future bundles per the
-[release checklist](../licensing/release_checklist.md).
+The [GitHub licence API](https://api.github.com/repos/aazizbau/BD-SolarPV/license?ref=0544df9)
+reported BSD-3-Clause for the root LICENSE at 0544df9. Blob
+`bf84cf6bc16aa7227efc5795629e401e555ec226` matched the checkout.
+This detection covers the root software licence only.
+
+Local verification passed 625 tests. The direct wheel, source archive and
+rebuilt wheel passed the metadata and six-file content checks with both
+upstream notices. The source archive includes the provenance review and
+fixture. Neither wheel contains the fixture. Repeat the [release checks](../licensing/release_checklist.md)
+for changed inputs and bundled products.
 
 ## PKG-002 — Open, partially addressed
 

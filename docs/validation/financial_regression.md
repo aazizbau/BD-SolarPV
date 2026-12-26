@@ -17,6 +17,10 @@ approximately 9.3e−12. These counts precede the
 
 ## Controlled residential case
 
+The [fixture provenance review](../licensing/pysam_fixture_provenance.md)
+distinguishes the raw preset, the SAM runtime defaults and the configured
+test case. Preserve both upstream BSD notices when redistributing the fixture.
+
 The original [optional test](../../tests/test_optional.py) and installed
 finance probe retain their PVWattsResidential baseline. The new tests
 construct fresh dictionaries without calling the preset. For the 100-unit

@@ -18,14 +18,16 @@ and [dependency inventory](dependency_inventory.csv).
 ## Pre-release gates
 
 - [x] Record the approved notice and licences for original work.
-- [ ] Verify third-party excerpts, scientific references, PySAM fixture
-  provenance, templates, fonts and illustrations. Prepare required notices.
+- [x] Verify the [residential fixture](pysam_fixture_provenance.md) against
+  pinned SAM and PySAM releases and retain both complete notices.
+- [ ] Review other third-party excerpts, scientific references, templates,
+  fonts and illustrations for the proposed release.
 - [x] Register original synthetic weather, roof and district fixtures.
 - [ ] Verify attribution, provider, privacy
   and redistribution checks for raw data and derivatives.
 - [x] Include the approved texts and scope via PEP 639 License-File metadata.
   Omit a blanket expression for different archive contents.
-- [ ] Review GitHub licence detection after the changes reach GitHub.
+- [x] GitHub detected BSD-3-Clause on the root LICENSE at 0544df9.
 - [ ] Refresh the dependency inventory at release versions. Inspect the
   actual transitive and native payload per platform and distribution route.
   Deliver applicable notices, source, replacement or relinking instructions.
@@ -37,5 +39,5 @@ and [dependency inventory](dependency_inventory.csv).
 - [ ] Verify CI and clean installations, package name, project links,
   citation, version and release notes. Follow the [release policy](../development/versioning.md).
   Obtain separate authorization before any TestPyPI or PyPI publication.
-- [ ] Close PKG-001 only after approved terms are implemented and verified
-  in both archives. Repeat review for each new installer, bundle or image.
+- [x] Close PKG-001 for the verified wheel and sdist scope in Step 1.6C.
+- [ ] Repeat review for any new installer, bundle, image or changed fixture.

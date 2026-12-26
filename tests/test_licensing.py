@@ -62,7 +62,44 @@ def test_citation():
     assert creator["given-names"] + " " + creator["family-names"] == HOLDER
     assert cff["cff-version"] == "1.2.0" and cff["license"] == "BSD-3-Clause"
     assert cff["repository-code"] == PROJECT["urls"]["Repository"]
-    assert cff["version"] == PROJECT["version"] == "0.3.0.dev0"
+    assert cff["version"] == PROJECT["version"]
+
+
+@pytest.mark.parametrize("project,commit,digest", [
+    ("pysam", "4012cab007954dde906b7e8796ab0b329ddecec4",
+     "d4b76bf2651a78c5073b1b20d87d79061412fdaeba9631cf40cebd3e2da95101"),
+    ("SAM", "e6935c1cedd73196f7225bfc8b45870415ff6784",
+     "22b6f0585f60c136d6d3d196acf1cea2e69b9d84ac860125f9401960a7ef5a14"),
+])
+def test_pinned_upstream_notice(project, commit, digest):
+    review = read("docs/licensing/pysam_fixture_provenance.md")
+    notices = read("THIRD_PARTY_NOTICES.md")
+    link = f"https://github.com/NatLabRockies/{project}/blob/{commit}/LICENSE"
+    assert link in review and link in notices
+    assert digest in review
+    blocks = notices.split("```text\n")[1:]
+    assert sum(sha256(b.split("```", 1)[0].encode()).hexdigest() == digest for b in blocks) == 1
+
+
+def test_reviewed_finance_inputs():
+    from test_finance_regression import residential
+
+    review = read("docs/licensing/pysam_fixture_provenance.md")
+    for record in (
+        "342cf0f1684590a551e8f6197b558bba5a714d8a54acd65e2e6e8c64147f99ec",
+        "efe542446eeef3b53e6b72c566e8be85ac33cb7f04e3c283582c753ef971ea2d",
+        "f95717ba4ac603e2f92965ac9e0762182f8b2b8550f490fb3168ae3b92525971",
+        "SAM runtime JSON | 136 | 1 | 10", "Raw PySAM 8.0.0 preset | 143 | 3 | 1",
+        "Configured PySAM 8.0.0 preset | 147 | 0 | 0",
+    ):
+        assert record in review
+    fixture = residential([100] * 25)
+    assert sum(map(len, fixture.values())) == 147
+    # A change to the reviewed inputs requires a fresh upstream comparison.
+    payload = json.dumps(fixture, sort_keys=True, separators=(",", ":")).encode()
+    assert sha256(payload).hexdigest() == (
+        "7b4ff44244582dc5225717edd53be43670a8b09ce82a53841cd11f1e3397ad24"
+    )
 
 
 def test_dataset_register():

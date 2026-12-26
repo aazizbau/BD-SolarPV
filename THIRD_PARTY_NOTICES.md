@@ -68,9 +68,12 @@ The source tests in tests/test_finance_regression.py encode a residential
 case matching PySAM 8.0.0 PVWattsResidential inputs with controlled overrides.
 Other finance tests reuse that fixture. The optional smoke test and install
 probe load upstream defaults at runtime. These parameters are excluded
-from project CC0. The installed NREL-PySAM 8.0.0 BSD notice follows as a
-precaution. Independent rights in underlying SAM defaults and any additional
-required attribution still need confirmation before public distribution.
+from project CC0. The parameter selection derives from
+[PySAM 8.0.0](https://github.com/NatLabRockies/pysam/blob/4012cab007954dde906b7e8796ab0b329ddecec4/LICENSE)
+and [SAM 2026.7.3](https://github.com/NatLabRockies/SAM/blob/e6935c1cedd73196f7225bfc8b45870415ff6784/LICENSE).
+Retain both BSD-3-Clause notices below. BD-SolarPV supplies its own test
+logic, synthetic generation and payment schedules, and analytical references.
+See docs/licensing/pysam_fixture_provenance.md in the source distribution.
 
 ## NREL-PySAM 8.0.0 distribution notice
 
@@ -78,6 +81,40 @@ required attribution still need confirmation before public distribution.
 BSD 3-Clause License
 
 Copyright (c) 2019, 2022 Alliance for Energy Innovation, LLC
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## SAM 2026.7.3, SSC 308 distribution notice
+
+```text
+BSD 3-Clause License
+
+Copyright (c) 2017, 2022 Alliance for Energy Innovation, LLC
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without

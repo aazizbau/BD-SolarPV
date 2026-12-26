@@ -1,5 +1,6 @@
 include ROADMAP.md CONTRIBUTING.md CHANGELOG.md CITATION.cff
 include docs/licensing/dependency_inventory.csv
+include docs/licensing/pysam_fixture_provenance.md
 include configs/simulation.yaml
 include examples/dhaka.json examples/demo.csv examples/roofs.geojson
 include examples/districts.csv examples/manifest.json examples/client.py
