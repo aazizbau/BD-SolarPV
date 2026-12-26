@@ -80,14 +80,14 @@ request and merge after checks pass. Use `feature/*` for capabilities,
 and `release/*` for milestone preparation. See the
 [contribution guide](../../CONTRIBUTING.md) for commit examples and tests.
 
-[Package tests](../../.github/workflows/tests.yml) run on push and pull
+[Package tests](https://github.com/aazizbau/BD-SolarPV/blob/main/.github/workflows/tests.yml) run on push and pull
 request on Windows and Ubuntu with core and expanded extras across
-[CPython 3.12–3.14](../validation/python_compatibility.md). They run
+[CPython 3.12–3.14](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/validation/python_compatibility.md). They run
 pytest, build both artifacts and exercise the offline CLI and Python client
-outside the checkout in a [fresh environment per artifact](../validation/package_installation.md).
+outside the checkout in a [fresh environment per artifact](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/validation/package_installation.md).
 These jobs do not publish.
 
-The [TestPyPI workflow](../../.github/workflows/testpypi.yml) accepts only
+The [TestPyPI workflow](https://github.com/aazizbau/BD-SolarPV/blob/main/.github/workflows/testpypi.yml) accepts only
 manual dispatch. It builds and tests on Ubuntu, then its dependent job
 downloads the artifacts and requests an identity token in the `testpypi`
 environment to upload to TestPyPI. Dispatch can lead directly to upload.

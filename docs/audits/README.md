@@ -3,6 +3,20 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## DOC-001 and DOC-002 — Closed for local documentation and portability
+
+Step 1.7D reproduced 17 broken links to 13 missing source archive targets
+at `71511d0`, two in wheel notices and 22 standalone relative references
+per metadata README. The [distribution review](../validation/documentation_consistency.md)
+records zero after correction. The course index pins checkout-only notebooks.
+The README explains where examples live, paths, private metadata and transfer.
+
+On Windows CPython 3.12 a fresh checkout copy, wheel and source installation
+each reproduced 6.349994912917744 kWh. Both installed packages passed
+API and CLI replay after caching an absolute weather path and moving the
+pair. The stored reference was the adjacent hash-named CSV. Offline link
+checks do not guarantee future GitHub availability or heading stability.
+
 ## ARCH-003 — Closed for local single-writer exports and caching
 
 Step 1.7C.1 reproduced mixed results after a failed second export and

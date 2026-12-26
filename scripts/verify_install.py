@@ -189,8 +189,13 @@ def probe(profile, version, archive, digest, constraints=None):
     require([ep.value for ep in entries] == ["bdsolar.cli:main"], "wrong CLI entry point")
 
     result = bdsolar.simulate("dhaka.json", offline=True)
-    cached = bdsolar.cache_scenario("dhaka.json", "snapshot")
+    editable = bdsolar.load_scenario("dhaka.json")
+    editable.inputs["weather"]["file"] = str(Path("demo.csv").resolve())
+    cached = bdsolar.cache_scenario(editable, "original-cache")
+    cached = cached.parent.rename("snapshot") / cached.name
     replay = bdsolar.simulate(bdsolar.load_snapshot(cached), offline=True)
+    require(replay.provenance["inputs"]["weather"]["file"] == result.provenance["weather_sha256"] + ".csv",
+            "Snapshot retained a nonportable weather path")
     require(replay.summary == result.summary and replay.provenance["snapshot_sha256"] == cached.stem,
             "Installed snapshot replay differs from original")
     result.export("api")
@@ -298,6 +303,8 @@ def main():
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     parser.add_argument("--constraints", type=Path, help="File of exact name==version pins")
     args = parser.parse_args()
+    subprocess.run([sys.executable, ROOT / "scripts/verify_docs.py",
+                    "--dist-dir", args.dist_dir], check=True)
     if args.constraints:
         args.constraints = args.constraints.resolve()
         if not args.constraints.is_file():

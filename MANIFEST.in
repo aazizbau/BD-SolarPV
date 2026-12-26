@@ -10,3 +10,8 @@ include docs/validation/building_footprints.md
 include docs/validation/safe_exports.md
 include docs/validation/cache_integrity.md
 recursive-include tests *.py
+
+include docs/development/versioning.md docs/audits/01_codebase_audit.md
+include docs/validation/pv_physics.md docs/validation/energy_balance_billing.md
+include docs/validation/financial_regression.md docs/validation/financial_reconciliation.md
+include docs/validation/financial_units.md docs/validation/documentation_consistency.md

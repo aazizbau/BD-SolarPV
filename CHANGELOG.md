@@ -4,6 +4,10 @@
 
 ### Added
 
+- Check documentation links in extracted packages and standalone metadata.
+  Include scientific validation guides in the source archive and document
+  checkout-only resources, portable installation and private snapshot transfer.
+
 - Stage and verify cache writes before publication. Use `load_snapshot()`
   or `bdsolar run ... --snapshot` to check both file hashes and record
   the verified scenario identity during offline replay.

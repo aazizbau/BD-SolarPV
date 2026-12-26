@@ -28,8 +28,8 @@ wheel. Example files and their manifest are available in the source archive.
 
 The examples use invented weather, loads, roof shapes, rates and district IDs.
 No weather archive, public building inventory, canopy raster, tariff or customer
-records ship in the wheel. See [the example inventory](examples/manifest.json)
-and [planned sources](ROADMAP.md#3-data-acquisition-and-quality).
+records ship in the wheel. See [the example inventory](https://github.com/aazizbau/BD-SolarPV/blob/71511d0f7ff58d148e98f74cc052ff7661852265/examples/manifest.json)
+and [planned sources](https://github.com/aazizbau/BD-SolarPV/blob/main/ROADMAP.md#3-data-acquisition-and-quality).
 
 Before ingesting a real source, record its version, provider, license, attribution,
 retrieval time, permitted redistribution, geographic coverage, CRS, units, temporal

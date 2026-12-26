@@ -23,7 +23,9 @@ chore: refresh citation metadata
 
 ## Verify locally
 
-Use a Python 3.12 virtual environment from the repository root.
+Use a fresh Python 3.12 virtual environment at the GitHub checkout root.
+See the [setup instructions](README.md). Use an empty build output directory
+so each check sees one wheel and one source archive.
 
 ```sh
 python -m pip install -e ".[dev]"
@@ -31,7 +33,15 @@ python -m pytest -q tests/test_version_consistency.py tests/test_pv_physics.py
 python -m pytest -q -rs
 bdsolar run examples/dhaka.json --offline
 python -m build
+python scripts/verify_docs.py
+python scripts/verify_install.py --profile core
 ```
+
+The documentation check runs offline against the checkout and temporary
+extractions. The installation check creates fresh environments and may
+download dependencies. Keep local scientific guides in MANIFEST.in and use
+portable GitHub links in the metadata README. Review the
+[distribution comparison](docs/validation/documentation_consistency.md).
 
 For expanded coverage install `python -m pip install -e ".[dev,geo,finance,ui,weather]"`
 and rerun the suite with `QT_QPA_PLATFORM=offscreen`. Report skipped tests.
