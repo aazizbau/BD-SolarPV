@@ -293,10 +293,14 @@ Omit rates to leave billing unavailable. The optional Cashloan adapter accepts
 analysis year. See [the integration test](tests/test_optional.py). The adapter
 does not infer financial parameters from a two-hour simulation.
 
-District ranking accepts pre-aggregated observations for one year and scenario.
-Columns are district, year, scenario, coverage (0–1) and a metric such as
-reference_yield (annual kWh/kWp). Coverage below 90% is excluded by default.
-Ties use average rank. A single eligible district receives no relative score.
+District ranking accepts pre-aggregated observations for one four-digit
+year or `TMY` and one nonblank scenario. Use unique, unpadded district
+codes or names, coverage (0–1) and a metric such as reference_yield
+(annual kWh/kWp). Preserve leading zeros by loading codes as text.
+Missing metrics and missing, zero or below-threshold coverage leave rows
+unranked. The default threshold is 90%. Ties use average rank. Scores
+compare eligible peers only and require at least two. See the
+[district ranking rules and examples](docs/validation/district_ranking.md).
 The example contains invented identifiers. National coverage, automated
 weather retrieval, canopy shading, engineering design and verified billing
 remain on the [roadmap](ROADMAP.md). Field validation is pending.

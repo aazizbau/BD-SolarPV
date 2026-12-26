@@ -3,6 +3,21 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## GIS-001 — Closed for supplied district aggregates
+
+At baseline `482b73a`, four regression cases failed because ranking accepted
+A and space-prefixed A together, a bogus year, Boolean coverage and an
+all-space scenario. Step 1.7A validates [district inputs](../validation/district_ranking.md)
+before scoring, including Unicode identity, one calendar year or TMY, a
+shared scenario, positive eligible coverage and nonnegative physical metrics.
+
+On Windows CPython 3.12, all 99 [district tests](../../tests/test_district_ranking.py)
+and all 724 tests overall passed. CSV and DataFrame tests cover leading
+zeros, Bangla, missing observations, thresholds, ties and immutability.
+Invalid CLI data produced invalid_input JSON and exit code 2. The synthetic
+example retained scores 100 and 0 for A and B, with C unranked. Registry
+membership, spatial completeness and source comparability remain unverified.
+
 ## PKG-001 — Closed for the current wheel and source distribution
 
 Following the [Step 1.6A review](02_licensing_and_redistribution.md),

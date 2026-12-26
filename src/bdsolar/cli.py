@@ -39,7 +39,8 @@ def parser():
     rank = district.add_parser("rank", help="Rank a district CSV")
     rank.add_argument("data")
     rank.add_argument("--metric", default="reference-yield")
-    rank.add_argument("--min-coverage", type=float, default=0.9)
+    # Let rank_districts validate the original token before float rounding.
+    rank.add_argument("--min-coverage", default=0.9)
     rank.add_argument("--format", choices=["json", "csv"], default="json")
     commands.add_parser("ui", help="Open the optional Qt desktop app")
     return root

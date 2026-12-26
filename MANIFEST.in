@@ -5,4 +5,5 @@ include configs/simulation.yaml
 include examples/dhaka.json examples/demo.csv examples/roofs.geojson
 include examples/districts.csv examples/manifest.json examples/client.py
 include docs/course.md
+include docs/validation/district_ranking.md
 recursive-include tests *.py

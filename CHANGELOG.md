@@ -20,6 +20,9 @@ There is no 0.2 input format in this checkout. Only the supplied course YAML has
 
 ### Fixed
 
+- Validate district identity, calendar year or TMY, scenario, coverage
+  and physical metrics before scoring CSV or DataFrame inputs (GIS-001).
+
 - SCI-001 (a283224) rejects invalid ambient temperatures before simulation.
 - SCI-002 validates weather CSV headers and record structure before parsing
   (611818f) and rejects embedded NUL bytes (d5fe916).
