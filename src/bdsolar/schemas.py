@@ -9,6 +9,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from .exports import export_result
+from .pv import _power_ratings
 
 SCHEMA = json.loads(Path(__file__).with_name("scenario.schema.json").read_text("utf8"))
 
@@ -51,6 +52,9 @@ def load_scenario(source: str | Path | Scenario) -> Scenario:
         directory = path.resolve().parent
     if not isinstance(raw, dict):
         raise ValueError("A scenario must be a JSON object")
+    system = raw.get("system")
+    if isinstance(system, dict) and {"capacity_kwp", "dc_ac_ratio"} <= system.keys():
+        _power_ratings(system)
     json.dumps(raw, allow_nan=False)
     error = next(Draft202012Validator(SCHEMA).iter_errors(raw), None)
     if error:

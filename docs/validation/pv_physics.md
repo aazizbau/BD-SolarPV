@@ -4,6 +4,28 @@ TEST-001 checks mathematical consistency of the interval engine at commit
 3e82a8f. The reference results below use scalar arithmetic. The measured
 software outputs come from a local run with pvlib 0.16.1.
 
+## Numerical sizing limits
+
+The array rating in watts is `capacity_kwp * 1000`. The DC/AC ratio is
+array DC nameplate power divided by inverter AC nameplate power. Divide
+the array rating by `dc_ac_ratio` to obtain the AC rating, then divide
+that result by nominal efficiency (0.96) to obtain the PVWatts inverter
+DC input limit. The last division can overflow even for a finite AC rating.
+
+Scenario loading and production require both inputs and each rating to
+remain finite and strictly positive in binary64. A positive subnormal
+rating is allowed. Conversion overflow and rounding to zero are errors.
+Calculations use local values and keep the original inputs in provenance.
+Production checks DC before clipping and after losses, traps invalid
+inverter arithmetic, and checks AC power and interval energy. Legitimate
+zero output remains possible, including at night and with total losses.
+
+Unsupported sizing raises `ValueError` before simulation output is written.
+The CLI returns exit code 2 and an `invalid_input` JSON diagnostic on stderr.
+These checks establish numerical representability only. They impose no
+equipment size ceiling and cannot establish safe or practical sizing,
+equipment compatibility or field accuracy.
+
 ## Derivation
 
 Angles are in degrees, converted to radians for trigonometry. Let z be

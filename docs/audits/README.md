@@ -3,6 +3,29 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## E-03 — Closed for numerical PV sizing
+
+At `6c9551c`, temporary Dhaka copies with pvlib 0.16.1 reproduced
+[E-03](03_v0.3.0_readiness_audit.md). All 15 initial rejection tests
+failed across JSON, YAML and direct scenarios.
+
+| Changed input (other values as in Dhaka) | Original behaviour |
+| --- | --- |
+| Expanded integer capacity of 10^310 kWp | Float conversion overflow, CLI traceback and exit 1 |
+| 1e306 kWp | Infinite DC watts, late generic PV output error |
+| Ratio 1e-320 | Infinite AC rating, successful zero generation |
+| Ratio 2.83e-305 | Finite AC rating but infinite DC limit, successful zero generation |
+| 1e-310 kWp and ratio 1e308 | AC rating rounded to zero, successful zero generation |
+
+Step 1.7E.3 checks [each sizing stage](../validation/pv_physics.md#numerical-sizing-limits).
+`tests/test_pv_sizing_validation.py` covers pre-pvlib rejection, cache and
+sweep paths, CLI diagnostics, export preservation and positive controls.
+On Windows with Python 3.12 all 60 new cases passed. The expanded suite
+passed 1,266 with four symlink privilege skips. Isolated minimum core
+passed 1,206 with 64 skips (optional features and symlinks). Both retained
+6.349994912917744 kWh and 1.2699989825835487 kWh/kWp for synthetic Dhaka.
+This evidence addresses numerical handling only.
+
 ## E-02 — Closed for interval and yield consistency
 
 Step 1.7E.2 reproduced [E-02](03_v0.3.0_readiness_audit.md) at
@@ -22,7 +45,7 @@ legacy files byte-for-byte. Valid Dhaka AC energy remained
 See [safe exports](../validation/safe_exports.md) for arithmetic tolerances
 and [energy balance](../validation/energy_balance_billing.md) for the
 current no-storage equations. These checks do not reproduce the full
-model or establish field accuracy. E-03 remains open.
+model or establish field accuracy. See the separate E-03 follow-up above.
 
 ## E-01 — Closed for file-based scenario parsing
 
