@@ -154,9 +154,16 @@ def test_five_minutes(tmp_path, flux, hour, load):
     if load is None:
         assert set(FLOWS).isdisjoint(result.intervals)
     else:
-        assert row.self_use_kwh == min(row.ac_kwh, load)
-        assert row.import_kwh == max(load - row.ac_kwh, 0)
-        assert row.export_kwh == max(row.ac_kwh - load, 0)
+        parsed_load = row.load_kwh
+        if load == 0:
+            assert parsed_load == 0
+        else:
+            # pandas 2.2 can round the CSV token 1e-25 one binary64 ULP lower.
+            assert parsed_load > 0
+            assert abs(parsed_load - load) <= math.ulp(float(load))
+        assert row.self_use_kwh == min(row.ac_kwh, parsed_load)
+        assert row.import_kwh == max(parsed_load - row.ac_kwh, 0)
+        assert row.export_kwh == max(row.ac_kwh - parsed_load, 0)
     result.export(tmp_path)
     verify_export(tmp_path)
 
