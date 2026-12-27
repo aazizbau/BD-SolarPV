@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Reject unrepresentable PV capacity, DC/AC ratio, rated power and
+  inverter limits before simulation. Report invalid power and interval
+  energy calculations instead of misleading results (E-03).
+
 - Validate interval power, energy balances, self-consumption-first grid
   flows and specific yield before publishing results and when verifying
   existing exports. Inconsistent edits now raise a validation error.
@@ -11,6 +15,29 @@
 - Reject duplicate scenario keys before simulation and cache creation.
   YAML now requires string mapping keys and rejects merges and collection
   aliases. Review any earlier ambiguous originals before reusing snapshots.
+
+- Stage and verify result exports, protect known scenario and weather
+  inputs, restore previous files after handled replacement failures and
+  add a completion manifest (ARCH-003, result export only).
+
+- Validate WGS84 building identifiers, coordinates, rings and topology
+  before returning candidates. Report footprint input and dependency
+  errors separately in the site CLI (GIS-002 and part of ARCH-002).
+
+- Follow up Step 1.7A by rejecting ambiguous district headers, malformed
+  CSV records and NULs, and comparing decimal coverage before rounding
+  (Step 1.7A.1).
+
+- Validate district identity, calendar year or TMY, scenario, coverage
+  and physical metrics before scoring CSV or DataFrame inputs (GIS-001).
+
+- SCI-001 (a283224) rejects invalid ambient temperatures before simulation.
+- SCI-002 validates weather CSV headers and record structure before parsing
+  (611818f) and rejects embedded NUL bytes (d5fe916).
+- SCI-003 (8f7e5a2) checks interval durations and continuity and flags
+  intervals crossing the modelled solar horizon.
+- SCI-004 (f003af1) screens irradiance consistency with warnings and optional strict rejection.
+- ARCH-001 (3e82a8f) isolates simulation inputs and provenance from mutable references.
 
 ### Added
 
@@ -35,31 +62,6 @@
 - Preserve bdsolarpv imports and the Streamlit course app from 0.1.0.dev0.
 
 There is no 0.2 input format in this checkout. Only the supplied course YAML has a migration helper.
-
-### Fixed
-
-- Stage and verify result exports, protect known scenario and weather
-  inputs, restore previous files after handled replacement failures and
-  add a completion manifest (ARCH-003, result export only).
-
-- Validate WGS84 building identifiers, coordinates, rings and topology
-  before returning candidates. Report footprint input and dependency
-  errors separately in the site CLI (GIS-002 and part of ARCH-002).
-
-- Follow up Step 1.7A by rejecting ambiguous district headers, malformed
-  CSV records and NULs, and comparing decimal coverage before rounding
-  (Step 1.7A.1).
-
-- Validate district identity, calendar year or TMY, scenario, coverage
-  and physical metrics before scoring CSV or DataFrame inputs (GIS-001).
-
-- SCI-001 (a283224) rejects invalid ambient temperatures before simulation.
-- SCI-002 validates weather CSV headers and record structure before parsing
-  (611818f) and rejects embedded NUL bytes (d5fe916).
-- SCI-003 (8f7e5a2) checks interval durations and continuity and flags
-  intervals crossing the modelled solar horizon.
-- SCI-004 (f003af1) screens irradiance consistency with warnings and optional strict rejection.
-- ARCH-001 (3e82a8f) isolates simulation inputs and provenance from mutable references.
 
 ### Testing
 

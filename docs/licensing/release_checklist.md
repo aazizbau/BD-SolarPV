@@ -1,8 +1,18 @@
 # Redistribution readiness
 
-## Current disposition • Step 1.7E.4c
+## Current disposition • Step 1.7E.5
 
-Use this table for the current review. The earlier checklist below
+The [27 December R08 sign-off and build hashes](../development/maintainer_decisions.md)
+close R08 only for the reviewed development baseline through
+`573eefb98d100a51bc5a5c010970dc24dde0c967`. Repeat privacy and redistribution
+verification on the exact final candidate. R12 remains open.
+The maintainer confirmed authority and disclosed materials for routes A–D.
+Repeat inventory, notice and artifact checks. Review executables, installers,
+bundles, containers and native redistribution separately.
+
+## Historical disposition • Step 1.7E.4c
+
+This table records the pre-approval review. The earlier checklist below
 preserves dated decisions and prior evidence. See the
 [technical report](../audits/06_v0.3.0_redistribution_review.md) for
 source boundaries, overlay hashes, dependency inspection and routes.

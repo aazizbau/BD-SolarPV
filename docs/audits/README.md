@@ -3,12 +3,21 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Step 1.7E.5 — Final engineering assessment
+
+The [27 December R08 sign-off and build hashes](../development/maintainer_decisions.md)
+close R08 only for the reviewed development baseline through
+`573eefb98d100a51bc5a5c010970dc24dde0c967`. Repeat privacy and redistribution
+verification on the exact final candidate. R12 remains open.
+The [engineering audit](07_v0.3.0_final_engineering_audit.md) records 22 closed,
+3 partial, 4 open and 9 deferred decisions.
+
 ## Step 1.7E.4c — Redistribution review
 
 The [27 December sign-off](../development/maintainer_decisions.md) closes
 R07 only for the two reviewed revisions and three development archives
 identified there. Repeat privacy verification on the exact final candidate.
-The [redistribution review](06_v0.3.0_redistribution_review.md) leaves
+The [redistribution review](06_v0.3.0_redistribution_review.md) originally left
 R08 open pending evidence and maintainer decision. R12 remains open.
 
 ## Step 1.7E.4b — Privacy and scope decisions

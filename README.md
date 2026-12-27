@@ -129,6 +129,12 @@ Snapshot isolation provides no tamper protection.
 
 ## Command line and verified snapshot replay
 
+Use verified snapshots only with `simulate(load_snapshot(path))` or
+`run --snapshot`. For tilt sweeps, first verify the original, then create
+and review a separate editable project. Python `sweep()` derives fresh
+scenarios without rechecking snapshot identity. Treat sweep results as
+new calculations, even at the original tilt.
+
 ```sh
 bdsolar site --lat 23.8103 --lon 90.4125 --data examples/dhaka.json
 bdsolar cache examples/dhaka.json --out outputs/cache
