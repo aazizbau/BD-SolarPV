@@ -3,11 +3,19 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Step 1.7E.4c — Redistribution review
+
+The [27 December sign-off](../development/maintainer_decisions.md) closes
+R07 only for the two reviewed revisions and three development archives
+identified there. Repeat privacy verification on the exact final candidate.
+The [redistribution review](06_v0.3.0_redistribution_review.md) leaves
+R08 open pending evidence and maintainer decision. R12 remains open.
+
 ## Step 1.7E.4b — Privacy and scope decisions
 
 The [maintainer record](../development/maintainer_decisions.md) approves
 scope and accepts conditional deferrals. The [privacy review](05_v0.3.0_privacy_review.md)
-records evidence at `c2d023a`. R07 remains open pending explicit sign-off.
+records evidence at `c2d023a`. R07 was open at assessment time.
 Follow the [handling guide](../development/privacy_and_data_handling.md)
 before sharing. R08 and R12 remain outstanding.
 

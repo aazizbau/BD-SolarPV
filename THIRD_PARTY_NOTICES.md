@@ -13,14 +13,18 @@ optional. The all group combines ui, finance, geo and weather. The gis
 group also selects geo. Development and build tools serve separate roles.
 These links identify versioned release metadata from the source inventory.
 Labels describe the inspected releases and may omit embedded component terms.
-PySide6-Essentials and Streamlit labels rely on metadata alone.
+PySide6-Essentials and Streamlit labels describe package metadata.
+They do not clear every plugin, browser asset or font. Release references
+are inspection samples, not dependency pins. Earlier local samples were
+[pvlib 0.16.1](https://pypi.org/pypi/pvlib/0.16.1/json) and
+[pyarrow 26.0.1](https://pypi.org/pypi/pyarrow/26.0.1/json).
 
 | Project and release | Groups | Reported terms |
 | --- | --- | --- |
 | [numpy 2.5.5](https://pypi.org/pypi/numpy/2.5.5/json) | core | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | [scipy 1.18.1](https://pypi.org/pypi/scipy/1.18.1/json) | core | BSD-3-Clause |
 | [pandas 3.1.2](https://pypi.org/pypi/pandas/3.1.2/json) | core | BSD-3-Clause |
-| [pvlib 0.16.1](https://pypi.org/pypi/pvlib/0.16.1/json) | core | BSD-3-Clause |
+| [pvlib 0.16.2](https://pypi.org/pypi/pvlib/0.16.2/json) | core | BSD-3-Clause |
 | [tzdata 2026.6](https://pypi.org/pypi/tzdata/2026.6/json) | core | Apache-2.0 |
 | [PyYAML 6.0.5](https://pypi.org/pypi/PyYAML/6.0.5/json) | core | MIT |
 | [jsonschema 4.26.0](https://pypi.org/pypi/jsonschema/4.26.0/json) | core | MIT |
@@ -32,7 +36,7 @@ PySide6-Essentials and Streamlit labels rely on metadata alone.
 | [pyproj 3.8.0](https://pypi.org/pypi/pyproj/3.8.0/json) | geo | MIT |
 | [requests 2.34.2](https://pypi.org/pypi/requests/2.34.2/json) | weather | Apache-2.0 |
 | [xarray 2026.12.0](https://pypi.org/pypi/xarray/2026.12.0/json) | weather | Apache-2.0 |
-| [pyarrow 26.0.1](https://pypi.org/pypi/pyarrow/26.0.1/json) | weather | Apache-2.0 |
+| [pyarrow 27.0.0](https://pypi.org/pypi/pyarrow/27.0.0/json) | weather | Apache-2.0 |
 | [matplotlib 3.11.2](https://pypi.org/pypi/matplotlib/3.11.2/json) | course | Matplotlib licence (custom) |
 | [jupyterlab 4.7.0](https://pypi.org/pypi/jupyterlab/4.7.0/json) | course | BSD-3-Clause |
 | [pytest 9.2.0](https://pypi.org/pypi/pytest/9.2.0/json) | course, dev | MIT |
@@ -56,6 +60,11 @@ Review SSC, SAM API, solvers, GDAL, PROJ grids, GEOS, Arrow, codecs,
 OpenBLAS, runtime DLLs, fonts and browser assets for the actual target.
 Future standalone installers, Linux bundles and containers require their
 own inventory, applicable notices and source delivery review.
+For Qt for Python, review the [module licences](https://doc.qt.io/qtforpython-6/licenses.html)
+and the selected commercial or open-source route. Preserve applicable
+Arrow NOTICE material and check compression components individually.
+Keep pvlib database, example and irradiance resource rights separate
+from software terms. No permission for rebundling follows from this table.
 
 ## Reference methods and examples
 

@@ -28,3 +28,29 @@ instructions for Step 1.7E.4b, following revision
 Record subsequent decisions separately with date, authority, reviewed
 revision and supporting evidence. See [privacy handling](privacy_and_data_handling.md)
 for preparing material for review.
+
+## 27 December 2026 • R07 privacy sign-off
+
+Reviewer and decision authority: **MD ABDUL AZIZ BHUIYAN**. The maintainer
+reviewed the [original assessment and limitations](../audits/05_v0.3.0_privacy_review.md)
+and confirmed the synthetic origin of the demonstration weather, electricity
+consumption, rooftop polygons and district records and the suitability of
+their illustrative geographical references for public sharing.
+
+The accepted boundary covers revision
+`c2d023a21770366198082fcb4cec70200d534e53`, these development archives
+and the documentation changes at
+`484bc0d2dcdf755a1a7c0ba5cf9cbfaae924fd15`.
+
+| Artifact | Reviewed SHA-256 |
+| --- | --- |
+| Direct wheel | `84bfe3ed6d01d5b29f6cc3717a94b595e96df750472b01eb8aca815471251595` |
+| Source archive | `82ed6c031f785606ea8e27a9eee7b6cab6ae1509be17be5cc81806d65733bc5d` |
+| Rebuilt wheel | `31871022952759082ab1ce65e7b2e0a3b84ba134f02f31b515f5d8b64054416a` |
+
+The reviewer accepts restricted handling for user-generated exports,
+caches, recovery files and diagnostics. Historical revisions and external
+copies remain excluded. **R07 is closed only for this development baseline.**
+Renew privacy verification on the exact final candidate. R08 and R12
+remain outstanding. The maintainer authorized Step 1.7E.4c only, with
+no version change, Git tag, GitHub Release, TestPyPI or PyPI publication.
