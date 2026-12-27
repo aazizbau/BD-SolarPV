@@ -153,6 +153,21 @@ Planning estimate for one lead developer with intermittent GIS, PV engineering a
 | Months 9–12 | 0.9 beta | Resource and roof maps for representative districts, district metrics, uncertainty, storage and runtime benchmarks. |
 | Months 13–18 | 1.0 candidate | National atlas with all 64 district records, explicit data gaps, independent validation report and stable public API. |
 
+### Proposed risk assignments after Step 1.7E.4
+
+Review the [v0.3.0 scope](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/development/v0.3.0_scope.md)
+and [residual risk register](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/audits/04_v0.3.0_residual_risk_register.md)
+in the repository. These proposals preserve the schedule above and require
+maintainer review. The documents are checkout resources.
+
+| Target | Proposed priority |
+| --- | --- |
+| 0.3.0 | Review privacy, attribution, candidate evidence and residual decisions before approval. |
+| 0.4.0 | First bind historical and TMY adapters to source metadata, location, time, units and rights. Add thermal model comparisons, clipping diagnostics and explicit loss accounting. Test dependency floors, strengthen API contracts, replay evidence and error handling. Review teaching boundaries. |
+| 0.5–0.6 | Evaluate Google Open Buildings and Meta/WRI canopy height, rooftop shading and automated module placement. Assess bifacial PV modelling after component and geometry checks. |
+| 0.7–0.8 | Validate Bangladesh-specific tariffs and net metering against reviewed bills. Retain forecast and desktop work. |
+| 0.9–1.0 | Require independent measured-data validation and uncertainty review. Progress from district pilots to a national rooftop solar potential atlas covering all 64 districts with explicit gaps. |
+
 ### First four GitHub milestones
 
 1. **Week 1** — audit distribution and import names, maintain the README, contribution and citation guidance, changelog, dataset notices and versioned scenario schema. Record energy and financial regression fixtures. The maintainer approved BSD-3-Clause software and [component terms](LICENSING.md) on 26 December 2026.
