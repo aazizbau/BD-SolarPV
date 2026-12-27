@@ -89,7 +89,11 @@ The synthetic example covers **two hours**. A 5 kWp array produces about
 6.35 kWh of AC energy. Its illustrative bill difference is about 40.04 BDT.
 There is no annual extrapolation. Export stages `summary.json`, `intervals.csv`
 and `provenance.json`, then publishes `export-manifest.json` last. Use
-`bdsolar.exports.verify_export` to detect incomplete or inconsistent output.
+`bdsolar.exports.verify_export` to check file hashes, interval energy
+(`ac_w * hours / 1000`), totals and specific yield. With load data,
+the current no-storage model requires self-consumption first and
+conservation of generation and demand in every interval. Consistency
+checks cannot establish measured field performance.
 Use one writer per folder. Replacement of the set is not atomic. Keep
 private inputs and recovery files out of public repositories. See
 [verification and recovery](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/validation/safe_exports.md).

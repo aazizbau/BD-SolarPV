@@ -34,10 +34,42 @@ repeat the science or authenticate authorship.
 
 Cross-file checks include CSV widths, UTC bounds, interval continuity,
 duration, QC counts and summed hours, AC energy and applicable load flows.
-Totals use relative and absolute tolerances of 1e-12. Legitimate missing
-closure ratios are allowed. Results remain editable, so warning lists may
-differ between summary and provenance. Consistency checks cannot establish
-that every edited value came from the original model.
+Legitimate missing closure ratios are allowed. Warning lists may differ
+between summary and provenance.
+
+## Scientific consistency
+
+The same validator checks staged data before publication, the published
+payload during verification and compatible unmarked legacy trios before
+replacement. Failure raises ValueError without repairing the data. For a
+bad interval, inspect the one-based row number, UTC start and quantity
+or equation in the diagnostic. Regenerate from reviewed inputs in a
+separate folder if the old files are inconsistent.
+
+Interval duration must be positive and match the UTC timestamps. Power,
+plane-of-array irradiance and applicable energy quantities must be finite
+and nonnegative. AC energy in kWh must equal AC watts times the actual
+duration in hours divided by 1000. Period yield in kWh/kWp must equal
+total AC kWh divided by the positive installed DC capacity in kWp.
+Where demand exists, all four load and flow fields must be present in
+both CSV and summary. See the [interval equations](energy_balance_billing.md)
+for the current no-storage model.
+
+CSV values are read as binary64. For each equation we allow eight units
+in the last place (ULPs) of the expected result, a small budget for
+rounding across serialization, multiplication, division and addition.
+This scales with the quantity instead of assuming a meter resolution.
+The tolerance for a small net exchange depends on the difference itself,
+so a large load cannot mask an incorrect small exchange. Zero must match
+zero exactly. Summed values use math.fsum and the existing 1e-12 relative
+or 1e-12 absolute tolerance in hours or kWh, also requiring exact zero
+agreement. These are arithmetic tolerances, not measurement uncertainties.
+
+The manifest checks file integrity. Rebuilding hashes cannot bypass the
+equation checks. Consistent edits remain possible. The validator does
+not rerun solar position, irradiance QC, temperature, DC conversion,
+inverter or pricing models. It cannot establish field accuracy, prove
+the inputs are authentic or certify a design.
 
 ## Writing and rollback
 

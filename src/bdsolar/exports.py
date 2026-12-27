@@ -89,23 +89,107 @@ def _validate_payload(folder):
         raise ValueError("Interval bounds disagree with provenance")
     if quality_counts(frame.irradiance_qc) != summary.get("irradiance_qc"):
         raise ValueError("Interval QC counts disagree with summary")
-    totals = {"hours": "period_hours", "ac_kwh": "ac_kwh"}
-    if "load_kwh" in frame or "load_kwh" in summary:
-        totals.update({key: key for key in ("load_kwh", "self_use_kwh", "import_kwh", "export_kwh")})
+    _validate_science(frame, hours, summary, provenance)
+
+
+_FLOWS = ("load_kwh", "self_use_kwh", "import_kwh", "export_kwh")
+_UNITS = {
+    "ac_w": "W", "dc_w": "W", "poa_w_m2": "W/m²", "ac_kwh": "kWh",
+    **dict.fromkeys(_FLOWS, "kWh"),
+}
+_OBSERVATIONS = {
+    "ghi": "W/m²", "dni": "W/m²", "dhi": "W/m²", "temp_air": "°C",
+    "wind_speed": "m/s", "component_sum_w_m2": "W/m²", "closure_error_w_m2": "W/m²",
+    "closure_ratio": "ratio",
+}
+
+
+def _quantity(raw, label, unit, *, signed=False):
     try:
-        if any(float(v) != duration for v, duration in zip(hours, frame.hours)):
-            raise ValueError("Interval durations disagree with timestamps")
-        for column in ("ac_w", "dc_w", "poa_w_m2"):
-            if not all(math.isfinite(float(v)) for v in frame[column]):
-                raise ValueError(f"Nonfinite interval {column}")
-        for column, field in totals.items():
-            values = [float(v) for v in frame[column]]
-            if any(not math.isfinite(v) or v < 0 for v in values) or not math.isclose(
-                math.fsum(values), summary[field], rel_tol=1e-12, abs_tol=1e-12
-            ):
-                raise ValueError(f"Interval {column} disagrees with summary")
-    except (KeyError, TypeError, OverflowError) as exc:
-        raise ValueError(f"Invalid export totals: {exc}") from exc
+        value = float(raw)
+    except (ValueError, TypeError, OverflowError):
+        raise ValueError(f"{label}: expected a finite number in {unit}") from None
+    if not math.isfinite(value) or (not signed and value < 0):
+        domain = "finite" if signed else "finite nonnegative"
+        raise ValueError(f"{label}: observed {value}, expected a {domain} value in {unit}")
+    return value
+
+
+def _check_relation(label, observed, expected, unit="kWh"):
+    # CSV round-trips binary64. Budget a few rounding steps at the scale
+    # of the result, never at the scale of the larger operands of a difference.
+    tolerance = 8 * math.ulp(expected) if expected != 0 and observed != 0 else 0.0
+    if not math.isfinite(expected) or abs(observed - expected) > tolerance:
+        raise ValueError(f"{label}: observed {observed} {unit}, expected {expected} {unit}")
+
+
+def _check_no_storage(where, ac, load, used, imports, exports):
+    """Version 1 dispatch only. Future storage needs its own balance equations."""
+    _check_relation(f"{where} ac_kwh = self_use_kwh + export_kwh", ac, used + exports)
+    _check_relation(f"{where} load_kwh = self_use_kwh + import_kwh", load, used + imports)
+    _check_relation(f"{where} self_use_kwh = min(ac_kwh, load_kwh)", used, min(ac, load))
+    _check_relation(f"{where} import_kwh = max(load_kwh - ac_kwh, 0)", imports, max(load - ac, 0))
+    _check_relation(f"{where} export_kwh = max(ac_kwh - load_kwh, 0)", exports, max(ac - load, 0))
+
+
+def _summary_number(obj, key, unit):
+    value = obj.get(key)
+    if type(value) not in (int, float):
+        raise ValueError(f"Expected numeric {key} in {unit}")
+    return _quantity(value, key, unit)
+
+
+def _validate_science(frame, reported_hours, summary, provenance):
+    inputs = provenance["inputs"]
+    if not isinstance(inputs, dict) or not isinstance(inputs.get("system"), dict):
+        raise ValueError("Missing system capacity in export provenance")
+    capacity = _summary_number(inputs["system"], "capacity_kwp", "kWp")
+    if capacity <= 0:
+        raise ValueError("Expected positive capacity_kwp in kWp")
+
+    totals = {"hours": "period_hours", "ac_kwh": "ac_kwh"}
+    has_load = (any(key in frame or key in summary for key in _FLOWS)
+                or "rates" in inputs or summary["billing"] != "unavailable")
+    if has_load:
+        missing = [key for key in _FLOWS if key not in frame or key not in summary]
+        if missing:
+            raise ValueError(f"Incomplete load flows in intervals or summary: {missing}")
+        totals.update({key: key for key in _FLOWS})
+
+    fields = [key for key in (*_UNITS, *_OBSERVATIONS) if key in frame]
+    records = frame[fields].itertuples(index=False, name=None)
+    for i, (start, hours, raw, row) in enumerate(
+            zip(frame.start, frame.hours, reported_hours, records, strict=True), 1):
+        where = f"Interval {i} ({start.isoformat()})"
+        duration = _quantity(raw, f"{where} hours", "h")
+        if duration <= 0 or duration != hours:
+            raise ValueError(f"{where} hours: observed {duration} h, expected {hours} h from timestamps")
+        values = {}
+        for key, token in zip(fields, row, strict=True):
+            if key in _OBSERVATIONS:
+                if key == "closure_ratio" and token == "":
+                    continue  # Undefined closure ratios are legitimate.
+                _quantity(token, f"{where} {key}", _OBSERVATIONS[key], signed=True)
+            else:
+                values[key] = _quantity(token, f"{where} {key}", _UNITS[key])
+        ac = values["ac_kwh"]
+        _check_relation(f"{where} ac_kwh = ac_w * hours / 1000", ac, values["ac_w"] * hours / 1000)
+        if has_load:
+            _check_no_storage(where, ac, *(values[key] for key in _FLOWS))
+
+    for column, field in totals.items():
+        try:
+            total = math.fsum(map(float, frame[column]))
+        except OverflowError as exc:
+            raise ValueError(f"Nonfinite export total for {column}") from exc
+        unit = "h" if column == "hours" else "kWh"
+        observed = _summary_number(summary, field, unit)
+        if (total == 0) != (observed == 0) or not math.isclose(
+                total, observed, rel_tol=1e-12, abs_tol=1e-12):
+            raise ValueError(f"Summary {field}: observed {observed} {unit}, expected {total} {unit}")
+    _check_relation("yield_kwh_per_kwp = ac_kwh / capacity_kwp",
+                    _summary_number(summary, "yield_kwh_per_kwp", "kWh/kWp"),
+                    summary["ac_kwh"] / capacity, "kWh/kWp")
 
 
 def verify_export(directory: str | Path) -> dict:

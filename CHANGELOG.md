@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Validate interval power, energy balances, self-consumption-first grid
+  flows and specific yield before publishing results and when verifying
+  existing exports. Inconsistent edits now raise a validation error.
+
 - Reject duplicate scenario keys before simulation and cache creation.
   YAML now requires string mapping keys and rejects merges and collection
   aliases. Review any earlier ambiguous originals before reusing snapshots.

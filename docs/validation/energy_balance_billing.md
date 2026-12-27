@@ -98,6 +98,32 @@ python -m build
 python scripts/verify_install.py --profile core --constraints constraints/min-core-py312.txt
 ```
 
+## Export checks for the current dispatch model
+
+For each row use the timestamp-derived duration in hours, including
+fractional hours. Let G be AC generation, L demand, S self-consumption,
+I grid imports and E grid exports, all in kWh.
+
+```text
+G = ac_w * hours / 1000
+G = S + E
+L = S + I
+S = min(G, L)
+I = max(L - G, 0)
+E = max(G - L, 0)
+```
+
+The first two balances alone allow equal increases in both exchanges
+with a compensating decrease in self-consumption. The last three rules
+exclude that case because the current model serves local load first
+without storage. A future battery or other dispatch policy needs separate
+equations. Without load observations, check generation and yield only.
+The [export verification guide](safe_exports.md) documents exact zero
+handling, floating-point tolerances and the limits of these checks.
+
+Run `python -m pytest -q tests/test_export_scientific_consistency.py`
+to exercise staged and independently rehashed results.
+
 ## Interpretation
 
 Interval averaging can conceal imports and exports within a row. There

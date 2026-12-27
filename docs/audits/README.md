@@ -3,6 +3,27 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## E-02 — Closed for interval and yield consistency
+
+Step 1.7E.2 reproduced [E-02](03_v0.3.0_readiness_audit.md) at
+`32640837d202af2741fc6a0f5b6830d0c41b0bfe`. All 22 initial rejection
+cases failed. Both staging and independent verification with matching
+hashes accepted negative or contradictory power, negative POA, swapped
+energy and load flows, simultaneous exchanges and incorrect yield.
+
+The [final suite](../../tests/test_export_scientific_consistency.py)
+includes diagnostics, controls and numerical boundaries. It produced
+128 failures and 28 passes on the original revision and 156 passes after
+correction. The full local Windows suite passed 1,206 tests with four
+existing symlink privilege skips. Rejected edits preserved marked and
+legacy files byte-for-byte. Valid Dhaka AC energy remained
+6.349994912917744 kWh, with yield 1.2699989825835487 kWh/kWp.
+
+See [safe exports](../validation/safe_exports.md) for arithmetic tolerances
+and [energy balance](../validation/energy_balance_billing.md) for the
+current no-storage equations. These checks do not reproduce the full
+model or establish field accuracy. E-03 remains open.
+
 ## E-01 — Closed for file-based scenario parsing
 
 Step 1.7E.1 reproduced [E-01](03_v0.3.0_readiness_audit.md) at
