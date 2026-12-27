@@ -3,13 +3,21 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Step 1.7E.4b — Privacy and scope decisions
+
+The [maintainer record](../development/maintainer_decisions.md) approves
+scope and accepts conditional deferrals. The [privacy review](05_v0.3.0_privacy_review.md)
+records evidence at `c2d023a`. R07 remains open pending explicit sign-off.
+Follow the [handling guide](../development/privacy_and_data_handling.md)
+before sharing. R08 and R12 remain outstanding.
+
 ## Step 1.7E.4 — Residual review
 
 The [risk register](04_v0.3.0_residual_risk_register.md) reconciles the
 23 original findings and three readiness findings at `817eaf0`. Twenty
-are closed within scope, three partial, two open and one proposed for
-deferral. Twelve additional decisions cover broader risks and release
-duties. The [proposed milestone scope](../development/v0.3.0_scope.md)
+are closed within scope, three partial, two open and one deferred
+under the accepted restrictions. Twelve additional decisions cover broader risks and release
+duties. The [approved milestone scope](../development/v0.3.0_scope.md)
 holds approval pending privacy, redistribution and candidate review.
 
 ## E-03 — Closed for numerical PV sizing
