@@ -137,7 +137,9 @@ creates a new design outside the original snapshot's identity.
 If you previously passed a verified object, first replay the original.
 Copy its weather CSV into a new private directory and save the reviewed
 inputs there as a new project JSON, retaining the CSV reference and hash.
-Pass that new path or `load_scenario(new_path)` to either operation.
+For `assess_site()`, pass the new JSON or YAML file path (str or Path)
+as `data`. For `sweep()`, use the path or an editable Scenario such as
+`load_scenario(new_path)`.
 Ordinary JSON and YAML paths remain editable, even with hash-shaped names.
 Never edit the cached pair in place.
 

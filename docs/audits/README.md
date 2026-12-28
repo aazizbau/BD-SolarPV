@@ -3,6 +3,12 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Step 1.7E.5b — Corrective verification
+
+The [reassessment](08_v0.3.0_corrective_reassessment.md) verifies R12-01
+and R12-02 at `f9588ad`. Both count within R12, which remains open pending
+exact candidate evidence and maintainer approval.
+
 ## Step 1.7E.5a — Derived scenario integrity
 
 R12-01 is corrected within the editable-project scope. At `a3d650c`,

@@ -61,6 +61,10 @@ A plain path or `load_scenario(path)` is editable even for a hash-shaped
 filename. A declared weather checksum is still enforced. Passing an
 already verified object through `load_scenario` preserves its identity.
 
+For `assess_site()`, supply an ordinary JSON or YAML path (str or Path)
+as `data`, or omit it for an assessment without project data. For
+`sweep()`, supply the project path or an editable Scenario loaded from it.
+
 If your code called `sweep(snapshot, tilts)` or supplied a snapshot to
 `assess_site`, replay it first. Create a new private directory and keep the
 cached pair untouched. Starting with the path from the example above:
