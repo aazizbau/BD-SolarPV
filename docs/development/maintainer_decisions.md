@@ -96,3 +96,26 @@ notices and distribution artifacts. This is restricted approval without
 unrestricted legal clearance. R12 remains open. Only Step 1.7E.5 assessment
 is authorized. No version change, tag, GitHub Release, TestPyPI or PyPI
 publication is authorized.
+
+## 28 December 2026 — Step 1.8.2 candidate preparation
+
+MD ABDUL AZIZ BHUIYAN authorises local preparation of `0.3.0rc1`
+on `release/0.3.0rc1` from approved base
+`c91d74d5121d41efa03039684a2f7f6b41172019`. This extends the earlier
+authority to version alignment, draft notes and preliminary checks
+within the [Scientific Engineering Baseline](v0.3.0_scope.md).
+
+The accepted [migration guidance](../validation/cache_integrity.md)
+keeps verified replay separate from editable designs. Preserve the
+cached pair, use a new project path for site assessment and supply
+that path or an editable Scenario for sweeps. The
+[residual limitations](../audits/04_v0.3.0_residual_risk_register.md)
+continue to apply, including synthetic inputs, uncalibrated screening,
+illustrative billing and experimental finance, desktop and GIS features.
+
+Candidate R07 and R08 reviews remain pending. R12 stays open.
+MD ABDUL AZIZ BHUIYAN reserves final approval after Step 1.8.3 evidence
+on the exact clean committed revision. This authority excludes automatic
+commit, push or merge, scientific or dependency changes, final version
+transition, 0.4 work, tags, GitHub Releases, publishing workflows and
+TestPyPI or PyPI uploads. See the [draft notes](v0.3.0rc1_notes.md).

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0.dev0 (unreleased)
+## 0.3.0rc1 (unreleased)
 
 ### Fixed
 

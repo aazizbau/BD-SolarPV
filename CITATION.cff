@@ -3,7 +3,7 @@ message: "Please cite the exact software version and each input dataset separate
 title: "BD-SolarPV"
 type: software
 license: BSD-3-Clause
-version: "0.3.0.dev0"
+version: "0.3.0rc1"
 authors:
   - family-names: "BHUIYAN"
     given-names: "MD ABDUL AZIZ"
