@@ -48,25 +48,45 @@ Checksums establish content integrity. Anyone can create another valid
 pair, so retain the expected digest separately from a trusted source
 when identity matters. Checksums cannot authenticate authorship.
 
-Plain load_scenario and runs without --snapshot remain editable even for
-hash-shaped filenames. A declared weather checksum is still enforced.
-To make an independent project, start with a new empty directory.
+## Migrating tilt sweeps and reference site assessments
+
+A verified object represents the exact reviewed inputs. A sweep replaces
+tilt and a site assessment builds a 1 kWp reference system. Neither
+operation can claim the original identity. Both reject a verified object
+with ValueError after ordinary scenario validation, even for an unchanged
+tilt or an empty sweep. Invalid sizing still reports the original field
+or rating error. Use explicit replay to check for damaged cache files.
+
+A plain path or `load_scenario(path)` is editable even for a hash-shaped
+filename. A declared weather checksum is still enforced. Passing an
+already verified object through `load_scenario` preserves its identity.
+
+If your code called `sweep(snapshot, tilts)` or supplied a snapshot to
+`assess_site`, replay it first. Create a new private directory and keep the
+cached pair untouched. Starting with the path from the example above:
 
 ```python
 from pathlib import Path
 import json
 import shutil
 
+from bdsolar import assess_site, load_scenario, sweep
+
 snapshot = load_snapshot(path)
+original = simulate(snapshot, offline=True)
 folder = Path("outputs/edited")
-folder.mkdir()
+folder.mkdir(parents=True, exist_ok=False)
 csv = snapshot.inputs["weather"]["file"]
 shutil.copyfile(snapshot.directory / csv, folder / csv)
 project = folder / "design.json"
 project.write_text(json.dumps(snapshot.inputs, indent=2), encoding="utf8")
 # Edit design.json as needed before running.
-edited = simulate(project)
+editable = load_scenario(project)
+edited = simulate(editable)
 assert "snapshot_sha256" not in edited.provenance
+rows = sweep(editable, [10, 23, 35])
+site = editable.inputs["site"]
+assessment = assess_site(site["lat"], site["lon"], data=project)
 ```
 
 ## Publication and recovery

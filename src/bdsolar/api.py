@@ -81,8 +81,19 @@ def simulate(source: str | Path | Scenario, *, offline: bool = True) -> Result:
     return result
 
 
-def sweep(source: str | Path | Scenario, tilts: list[float]) -> list[dict]:
+def _editable_project(source: str | Path | Scenario) -> Scenario:
+    """Validate before deriving a scenario, since replace drops snapshot identity."""
     project = load_scenario(source)
+    if project._snapshot_id is not None:
+        raise ValueError(
+            "Verified snapshots are for replay only. "
+            "Use a separate editable project for derived calculations."
+        )
+    return project
+
+
+def sweep(source: str | Path | Scenario, tilts: list[float]) -> list[dict]:
+    project = _editable_project(source)
     rows = []
     for tilt in tilts:
         system = dict(project.inputs["system"], tilt_deg=tilt)
@@ -104,7 +115,7 @@ def assess_site(lat: float, lon: float, data: str | Path | None = None,
         warnings.append("Multiple footprints match. Select a roof explicitly.")
     if data is None:
         return SiteAssessment(roofs, None, warnings + ["Weather unavailable."])
-    project = load_scenario(data)
+    project = _editable_project(data)
     site = project.inputs["site"]
     if (lat, lon) != (site["lat"], site["lon"]):
         raise ValueError("Coordinates must match the weather scenario")

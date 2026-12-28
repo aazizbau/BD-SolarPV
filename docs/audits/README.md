@@ -3,6 +3,28 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Step 1.7E.5a — Derived scenario integrity
+
+R12-01 is corrected within the editable-project scope. At `a3d650c`,
+all 13 initial rejection tests failed. After editing the verified Dhaka
+capacity from 5 to 10 kWp, replay refused the change but a 23° sweep gave
+12.699989825835488 kWh. Site assessment also accepted the edited object.
+Both operations used dataclass replacement, losing private identity.
+
+The shared guard in api.py validates the scenario first, then rejects
+verified objects before replacement or production. Tests in
+`tests/test_derived_scenario_integrity.py` cover input edits, damaged
+files, validation order, replay, exports, CLI and numerical agreement.
+All 37 dedicated cases passed in both Windows Python 3.12 environments.
+The local suite passed 1,303 with four symlink privilege skips. Isolated
+minimum core passed 1,243 with 64 skips (60 optional and four symlink)
+and a pandas deprecation warning. The Dhaka reference retained
+6.349994912917744 kWh and 1.2699989825835487 kWh/kWp. Editable results at
+0°, 23° and 35° matched separate simulations at each tilt.
+See [editable-copy migration](../validation/cache_integrity.md).
+The [original assessment](07_v0.3.0_final_engineering_audit.md) remains
+historical. R12 is open pending candidate review and approval.
+
 ## Step 1.7E.5 — Final engineering assessment
 
 The [27 December R08 sign-off and build hashes](../development/maintainer_decisions.md)

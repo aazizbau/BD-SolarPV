@@ -129,11 +129,17 @@ Snapshot isolation provides no tamper protection.
 
 ## Command line and verified snapshot replay
 
-Use verified snapshots only with `simulate(load_snapshot(path))` or
-`run --snapshot`. For tilt sweeps, first verify the original, then create
-and review a separate editable project. Python `sweep()` derives fresh
-scenarios without rechecking snapshot identity. Treat sweep results as
-new calculations, even at the original tilt.
+Use `simulate(load_snapshot(path))` or `bdsolar run ... --snapshot` to
+replay an unchanged verified pair. Python `sweep()` and `assess_site()`
+reject verified Scenario objects. A tilt comparison or reference system
+creates a new design outside the original snapshot's identity.
+
+If you previously passed a verified object, first replay the original.
+Copy its weather CSV into a new private directory and save the reviewed
+inputs there as a new project JSON, retaining the CSV reference and hash.
+Pass that new path or `load_scenario(new_path)` to either operation.
+Ordinary JSON and YAML paths remain editable, even with hash-shaped names.
+Never edit the cached pair in place.
 
 ```sh
 bdsolar site --lat 23.8103 --lon 90.4125 --data examples/dhaka.json

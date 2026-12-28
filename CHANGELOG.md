@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Reject verified snapshot objects in Python `sweep()` and `assess_site()`
+  before deriving a different system (R12-01). Use a separate editable
+  project for those calculations. Verified replay is unchanged.
+
 - Reject unrepresentable PV capacity, DC/AC ratio, rated power and
   inverter limits before simulation. Report invalid power and interval
   energy calculations instead of misleading results (E-03).
