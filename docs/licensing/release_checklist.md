@@ -1,6 +1,16 @@
 # Redistribution readiness
 
-## Current disposition • Step 1.7E.5
+## Current disposition • Step 1.9.2
+
+The maintainer [approved R08 for RC1](../development/maintainer_decisions.md)
+on 30 December 2026 for routes A–D and the three identified artifacts.
+For 0.3.0, reconcile actual dependencies, inspect the new distributions
+and verify notices, attribution, provenance and permission boundaries.
+Renew the applicable privacy and redistribution reviews before a final
+decision. Bundles, installers and redistribution of native dependencies
+remain outside scope.
+
+## Historical disposition • Step 1.7E.5
 
 The [27 December R08 sign-off and build hashes](../development/maintainer_decisions.md)
 close R08 only for the reviewed development baseline through

@@ -2,16 +2,20 @@
 
 A Python toolkit for rooftop photovoltaic screening in Bangladesh. A headless
 Python API, command-line tool and optional Qt desktop client share a single pvlib
-simulation. This GitHub-only release candidate awaits verification and
-maintainer approval.
+simulation. The 0.3.0 Scientific Engineering Baseline is being prepared
+for GitHub. Final verification and maintainer approval are pending.
 
-**Current version:** `0.3.0rc1`
+**Current version:** `0.3.0`
 
 [Roadmap](https://github.com/aazizbau/BD-SolarPV/blob/main/ROADMAP.md) · [Data notices](https://github.com/aazizbau/BD-SolarPV/blob/main/DATASETS.md) · [Contributing](https://github.com/aazizbau/BD-SolarPV/blob/main/CONTRIBUTING.md) · [Course notebooks](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/course.md)
 
 ## Development status and Python support
 
-Under development. Public PyPI publication has **not been approved**.
+**Unreleased.** Use reviewed local inputs for preliminary screening and
+supervise course exercises. The synthetic examples establish regression
+consistency. Field accuracy and Bangladesh tariff compliance remain
+unverified. Public PyPI publication has **not been approved**.
+
 The package requires Python 3.12 or later. The [compatibility matrix](https://github.com/aazizbau/BD-SolarPV/blob/main/docs/validation/python_compatibility.md)
 covers CPython 3.12, 3.13 and 3.14 on Windows and Ubuntu. Use 3.12 for
 these instructions. Later interpreters and other platforms are unverified.
@@ -19,8 +23,10 @@ WSL users can follow the Linux commands.
 
 ## Install from a GitHub checkout
 
-Cloning selects the default branch. For candidate checks, use the reviewed
-candidate checkout before installing.
+Cloning selects the default branch, which can contain a different version.
+For 0.3.0 verification, use the designated preparation checkout. Record
+`git rev-parse HEAD` and confirm a clean working tree before collecting
+final evidence. The clone commands below are for a new checkout.
 
 ```sh
 git clone https://github.com/aazizbau/BD-SolarPV.git
@@ -60,8 +66,8 @@ To build both files from source, run `python -m pip install build` and
 command below, adjusting the file path to your local artifact.
 
 ```sh
-python -m pip install "dist/bd_solarpv-0.3.0rc1-py3-none-any.whl"
-python -m pip install "dist/bd_solarpv-0.3.0rc1.tar.gz"
+python -m pip install "dist/bd_solarpv-0.3.0-py3-none-any.whl"
+python -m pip install "dist/bd_solarpv-0.3.0.tar.gz"
 ```
 
 Both install `bdsolar`, the CLI, the educational `bdsolarpv` modules and

@@ -3,6 +3,14 @@
 The [original audit](01_codebase_audit.md) records findings at its reviewed
 revision. Follow-up evidence belongs here without changing that report.
 
+## Steps 1.8 and 1.9.2 — Acceptance and preparation
+
+The [maintainer decisions](../development/maintainer_decisions.md) record
+the restricted R07, R08 and R12 approvals for RC1. See the
+[updated risk register](04_v0.3.0_residual_risk_register.md) and
+[0.3.0 preparation notes](../development/v0.3.0_notes.md). Earlier reports
+describe their original review boundaries. Final review remains pending.
+
 ## Step 1.7E.5b — Corrective verification
 
 The [reassessment](08_v0.3.0_corrective_reassessment.md) verifies R12-01

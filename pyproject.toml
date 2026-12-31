@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bd-solarpv"
-version = "0.3.0rc1"
+version = "0.3.0"
 description = "Offline rooftop photovoltaic assessment and simulation for Bangladesh"
 readme = "README.md"
 # Component scope differs by archive. See LICENSING.md.

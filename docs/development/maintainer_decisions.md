@@ -119,3 +119,87 @@ on the exact clean committed revision. This authority excludes automatic
 commit, push or merge, scientific or dependency changes, final version
 transition, 0.4 work, tags, GitHub Releases, publishing workflows and
 TestPyPI or PyPI uploads. See the [draft notes](v0.3.0rc1_notes.md).
+
+## RC1 decision record • 30–31 December 2026
+
+MD ABDUL AZIZ BHUIYAN supplied the following decisions as project owner,
+lead maintainer and release approval authority. They apply to the
+[Scientific Engineering Baseline](v0.3.0_scope.md) and the exact inputs
+below. The [original RC1 draft](v0.3.0rc1_notes.md) preserves the checklist
+as it stood before review.
+
+| Reviewed identity | Value |
+| --- | --- |
+| Version and branch | `0.3.0rc1` on `release/0.3.0rc1` |
+| Commit | `079d64e8acb5f73c1940f4435854bda4f08b206a` |
+| Tree | `eaa16c323e806ac2c2ea567658ca2f57bc0392f3` |
+| Parent | `c91d74d5121d41efa03039684a2f7f6b41172019` |
+| CI | [Package tests 52214179471](https://github.com/aazizbau/BD-SolarPV/actions/runs/52214179471) |
+
+The approvals cover these three retained RC1 distributions. The two
+wheels share a filename and have different archive digests. Keep them
+in separate directories.
+
+| RC1 artifact | SHA-256 |
+| --- | --- |
+| Direct wheel | `5732c6420f45afc7f9f6832119d63c12a642a26ad5c84e43e7de233a2bbfb607` |
+| Source distribution | `300b94b26196e8811b2407caf7fbed9af44235423ac810c1cc5b5013c979079e` |
+| Wheel rebuilt from source | `864ecab9fec59663610f494c45c1f50b0e8b899e3adb7ac3d53689b4f52d466f` |
+
+### 30 December • R07 privacy
+
+The maintainer confirmed the synthetic records and suitability of the
+illustrative geographic references. He accepted the P04, P05 and P08
+limits and P06 containment. Prior external sharing of original logs is
+unknown. Assess and contain any subsequently identified copies separately.
+The review excludes inaccessible cache content, unverified historical
+access, unreachable Git objects, external copies, private backups and
+third-party dependency payloads.
+
+Keep inputs, outputs, caches, recovery data, diagnostic originals, access
+control backups and detailed evidence restricted. Share only reviewed,
+redacted diagnostics. Follow the [handling guide](privacy_and_data_handling.md).
+R07 closed for the identified RC1 scope only.
+
+### 30 December • R08 redistribution
+
+The maintainer confirmed authority over the four intervening commits
+since `573eefb` and reported no known undisclosed rights conflicts.
+The independent project status, AI assistance disclosures,
+[component terms](../../LICENSING.md), registered synthetic data boundary
+and [SAM and PySAM fixture attribution](../licensing/pysam_fixture_provenance.md)
+continue to apply. He accepted the dependency uncertainties and the
+explained checkout line endings in DATASETS.md.
+
+R08 closed for the identified RC1 GitHub source, Python source archive,
+wheels and separately installed pip dependencies only. Executables,
+installers, bundles, wheelhouses, containers and redistribution of
+third-party native components require separate review. The decision
+does not grant unrestricted legal clearance.
+
+R08 evidence manifest SHA-256
+`d7abecb6adae6ab29298bddd05c037dcb49a9013527b63e46e5e29c1eac8c0a3`.
+
+### 31 December • R12 acceptance
+
+The maintainer accepted RC1, its notes and evidence, explained skips and
+warnings, migration and rollback rehearsals, and the [residual risks](../audits/04_v0.3.0_residual_risk_register.md).
+He retains coordinating responsibility and will appoint specialists as
+needed. R12 closed for this exact RC1 only. The supported uses are
+development, supervised education, synthetic benchmarking and preliminary
+screening of reviewed local inputs. Measured field accuracy remains open.
+
+Acceptance evidence manifest SHA-256
+`53d85369c67636696e293de838a11a37e18e559308d0671eb3136e37aeb27f3d`.
+
+## 31 December 2026 • Step 1.9.2 preparation
+
+MD ABDUL AZIZ BHUIYAN authorised local preparation of `0.3.0` on
+`release/0.3.0` from the accepted RC1 commit. This covers version and
+documentation updates, these decision records and preliminary local checks.
+Preserve RC1 and its evidence. The [draft milestone notes](v0.3.0_notes.md)
+describe the checks required on the new revision and distributions.
+
+Final engineering, installation, R07, R08 and R12 verification and
+explicit milestone approval remain pending. No commit, push, pull request,
+merge, tag, release, publication, scientific feature or 0.4 work is authorised.
